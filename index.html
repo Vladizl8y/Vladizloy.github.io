@@ -564,6 +564,162 @@
         opacity: 1;
       }
     }
+          .views-counter {
+      display: none; /* Скрыто от обычных посетителей */
+      text-align: center;
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      padding: 7px 14px;
+      border-radius: 10px;
+      user-select: none;
+    }
+
+    .views-counter.visible {
+      display: block; /* Показывается только тебе */
+    }
+
+    .views-counter span {
+      color: var(--accent);
+      font-weight: 600;
+    }
+    /* === СТИЛИ ДЛЯ ОБНОВЛЁННОЙ ШАПКИ VLADIZLOY === */
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(77, 166, 255, 0.1);
+      border: 1px solid rgba(77, 166, 255, 0.28);
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      color: var(--accent-hover);
+      margin-bottom: 14px;
+    }
+
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      background: #4ade80;
+      border-radius: 50%;
+      box-shadow: 0 0 8px #4ade80;
+      animation: pulseDot 2s infinite;
+    }
+
+    @keyframes pulseDot {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.5; transform: scale(0.85); }
+    }
+
+    .hero h1.nickname {
+      font-size: 2.7rem;
+      font-weight: 800;
+      letter-spacing: 0.5px;
+      margin-bottom: 4px;
+      background: linear-gradient(90deg, #ffffff 0%, #7bbfff 55%, #4da6ff 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      cursor: pointer; /* для секретных 5 кликов по счётчику */
+      user-select: none;
+    }
+
+    .hero-subtitle {
+      font-size: 1rem;
+      font-weight: 600;
+      color: var(--accent);
+      margin-bottom: 14px;
+    }
+
+    .hero-about {
+      color: var(--text-muted);
+      font-size: 0.98rem;
+      line-height: 1.65;
+      margin-bottom: 18px;
+    }
+
+    .hero-metrics {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin-top: 22px;
+      padding-top: 18px;
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .metric-item {
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid rgba(100, 180, 255, 0.14);
+      border-radius: 12px;
+      padding: 10px 12px;
+    }
+
+    .metric-val {
+      display: block;
+      font-weight: 700;
+      font-size: 0.95rem;
+      color: #fff;
+      margin-bottom: 2px;
+    }
+
+    .metric-label {
+      display: block;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+    }
+
+    @media (max-width: 768px) {
+      .hero h1.nickname {
+        font-size: 2.1rem;
+      }
+
+      .hero-subtitle {
+        font-size: 0.9rem;
+      }
+
+      .hero-metrics {
+        grid-template-columns: 1fr;
+        gap: 8px;
+      }
+    }
+
+    .hero-metrics {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin-top: 22px;
+      padding-top: 18px;
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .metric-item {
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid rgba(100, 180, 255, 0.14);
+      border-radius: 12px;
+      padding: 10px 12px;
+    }
+
+    .metric-val {
+      display: block;
+      font-weight: 700;
+      font-size: 0.95rem;
+      color: #fff;
+      margin-bottom: 2px;
+    }
+
+    .metric-label {
+      display: block;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+    }
+
+    @media (max-width: 768px) {
+      .hero-metrics {
+        grid-template-columns: 1fr;
+        gap: 8px;
+      }
+    }
+
 
   </style>
 </head>
@@ -573,24 +729,65 @@
 
   <div class="container">
     <!-- Шапка профиля -->
+        <!-- Шапка профиля -->
     <header class="hero">
       <div class="hero-info">
-        <h1>Инженер-разработчик • 3D • VR • ЧПУ</h1>
-        <p>Создаю 3D-модели под печать и игровые движки, разрабатываю VR-приложения на Unity, пишу Telegram-ботов на Python и работаю с ЧПУ-станками и электроникой.</p>
-        <div class="skills-list">
-          <span class="skill-badge">Blender 3D</span>
-          <span class="skill-badge">3D-печать (FDM / SLA)</span>
-          <span class="skill-badge">Unity &amp; VR</span>
-          <span class="skill-badge">Python / Aiogram</span>
-          <span class="skill-badge">Оператор ЧПУ</span>
-          <span class="skill-badge">Пайка и ремонт плат</span>
+        <div class="status-pill">
+          <span class="status-dot"></span>
+          <span>Открыт к проектам и сотрудничеству</span>
+        </div>
+
+        <h1 class="nickname">Vladizloy</h1>
+        <div class="hero-subtitle">3D-моделирование • Unity VR • Python-разработка • ЧПУ и электроника</div>
+
+        <p class="hero-about">
+          Привет! Я инженер-практик с опытом работы на станках с ЧПУ и техническим образованием. Соединяю цифровой мир и реальное железо: моделирую детали под 3D-печать в Blender, создаю интерактивные VR-сцены на Unity, пишу Telegram-ботов на Python и занимаюсь диагностикой и пайкой электроники.
+        </p>
+
+                <!-- Три карточки-метрики -->
+        <div class="hero-metrics">
+          <div class="metric-item">
+            <span class="metric-val">3D + CAD</span>
+            <span class="metric-label">Модели под печать и VR</span>
+          </div>
+          <div class="metric-item">
+            <span class="metric-val">ЧПУ &amp; Железо</span>
+            <span class="metric-label">Точность, допуски, пайка</span>
+          </div>
+          <div class="metric-item">
+            <span class="metric-val">Python / C#</span>
+            <span class="metric-label">Боты, парсеры, интерактив</span>
+          </div>
+        </div>
+
+
+        <!-- Мини-статистика компетенций -->
+        <div class="hero-metrics">
+          <div class="metric-item">
+            <span class="metric-val">3D + CAD</span>
+            <span class="metric-label">Модели под печать и VR</span>
+          </div>
+          <div class="metric-item">
+            <span class="metric-val">ЧПУ &amp; Железо</span>
+            <span class="metric-label">Точность, допуски, пайка</span>
+          </div>
+          <div class="metric-item">
+            <span class="metric-val">Python / C#</span>
+            <span class="metric-label">Боты, парсеры, интерактив</span>
+          </div>
         </div>
       </div>
+
       <div class="hero-actions">
         <button class="btn-primary" onclick="copyContact('@Vladizloy')">Скопировать Telegram</button>
+        <a href="https://github.com" target="_blank" class="btn-outline">Профиль GitHub ↗</a>
         <a href="#projects" class="btn-outline">Смотреть проекты ↓</a>
+        <div class="views-counter" title="Уникальные загрузки страницы">
+          👁 Просмотров: <span id="views-count">...</span>
+        </div>
       </div>
     </header>
+
 
     <!-- Блок работ и отделов -->
     <section id="projects" class="portfolio-section">
@@ -918,6 +1115,62 @@
     document.addEventListener('click', () => {
       document.querySelectorAll('.hotspot').forEach(s => s.classList.remove('active'));
     });
+    // 7. Счётчик посещений (без регистрации и рекламы)
+        // 7. Скрытый счётчик посещений только для владельца
+    const viewsBox = document.querySelector('.views-counter');
+    const heroTitle = document.querySelector('.hero-info h1');
+
+    // Включаем показ, если в ссылке есть ?admin или ранее был активирован режим владельца
+    if (window.location.search.includes('admin') || localStorage.getItem('is_owner') === '1') {
+      localStorage.setItem('is_owner', '1');
+      if (viewsBox) viewsBox.classList.add('visible');
+    }
+
+    // Секретный вход: 5 быстрых кликов/тапов по заголовку в шапке
+    let secretClicks = 0;
+    let secretTimer;
+    if (heroTitle && viewsBox) {
+      heroTitle.addEventListener('click', () => {
+        secretClicks++;
+        clearTimeout(secretTimer);
+        secretTimer = setTimeout(() => { secretClicks = 0; }, 1500);
+
+        if (secretClicks >= 5) {
+          secretClicks = 0;
+          const isVisible = viewsBox.classList.toggle('visible');
+          localStorage.setItem('is_owner', isVisible ? '1' : '0');
+        }
+      });
+    }
+
+    async function updateViewsCounter() {
+      const countEl = document.getElementById('views-count');
+      if (!countEl) return;
+
+      const namespace = 'vladizloy-github-io';
+      const key = 'portfolio-visits';
+      const isOwner = localStorage.getItem('is_owner') === '1';
+      const isVisited = sessionStorage.getItem('visited_portfolio');
+
+      // Если зашёл владелец или человек уже учтён в этой сессии — просто читаем цифру без +1
+      const endpoint = (isOwner || isVisited)
+        ? `https://counterapi.dev{namespace}/${key}/`
+        : `https://counterapi.dev{namespace}/${key}/up`;
+
+      try {
+        const res = await fetch(endpoint);
+        const data = await res.json();
+        if (data && typeof data.count === 'number') {
+          countEl.textContent = data.count;
+          sessionStorage.setItem('visited_portfolio', '1');
+        }
+      } catch (e) {
+        countEl.textContent = '0';
+      }
+    }
+
+    updateViewsCounter();
+
 
   </script>
 </body>
