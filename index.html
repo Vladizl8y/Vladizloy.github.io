@@ -1,0 +1,818 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Портфолио | 3D, Код, VR и ЧПУ</title>
+  <!-- Локальный скрипт model-viewer из твоей папки -->
+  <script type="module" src="model-viewer.min.js"></script>
+  <style>
+    :root {
+      --bg-color: #0b0e14;
+      --card-bg: rgba(20, 26, 38, 0.65);
+      --card-border: rgba(100, 180, 255, 0.18);
+      --accent: #4da6ff;
+      --accent-hover: #7bbfff;
+      --text-main: #f0f4f8;
+      --text-muted: #94a3b8;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background-color: var(--bg-color);
+      color: var(--text-main);
+      line-height: 1.6;
+      overflow-x: hidden;
+    }
+
+    /* Интерактивный фон */
+    #bg-canvas {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      z-index: -1;
+      pointer-events: none;
+    }
+
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 40px 20px 80px;
+    }
+
+    /* Шапка профиля и стек */
+    .hero {
+      background: var(--card-bg);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid var(--card-border);
+      border-radius: 20px;
+      padding: 36px;
+      margin-bottom: 40px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 24px;
+    }
+
+    .hero-info {
+      max-width: 680px;
+    }
+
+    .hero h1 {
+      font-size: 2rem;
+      margin-bottom: 10px;
+      background: linear-gradient(90deg, #ffffff, var(--accent));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .hero p {
+      color: var(--text-muted);
+      margin-bottom: 18px;
+      font-size: 1.05rem;
+    }
+
+    .skills-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .skill-badge {
+      background: rgba(77, 166, 255, 0.12);
+      border: 1px solid rgba(77, 166, 255, 0.3);
+      color: var(--accent-hover);
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 500;
+    }
+
+    .hero-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      min-width: 210px;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #0b0e14;
+      border: none;
+      padding: 12px 20px;
+      border-radius: 12px;
+      font-weight: 600;
+      font-size: 0.95rem;
+      cursor: pointer;
+      transition: 0.2s;
+      text-align: center;
+      text-decoration: none;
+    }
+
+    .btn-primary:hover {
+      background: var(--accent-hover);
+      transform: translateY(-2px);
+    }
+
+    .btn-outline {
+      background: rgba(255, 255, 255, 0.05);
+      color: var(--text-main);
+      border: 1px solid var(--card-border);
+      padding: 10px 20px;
+      border-radius: 12px;
+      font-size: 0.9rem;
+      cursor: pointer;
+      transition: 0.2s;
+      text-align: center;
+      text-decoration: none;
+    }
+
+    .btn-outline:hover {
+      border-color: var(--accent);
+      background: rgba(77, 166, 255, 0.1);
+    }
+
+    /* Заголовок и вкладки */
+    .section-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      margin-bottom: 28px;
+    }
+
+    .section-header h2 {
+      font-size: 1.6rem;
+    }
+
+    .tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .tab-btn {
+      background: var(--card-bg);
+      backdrop-filter: blur(8px);
+      color: var(--text-muted);
+      border: 1px solid var(--card-border);
+      padding: 9px 18px;
+      border-radius: 10px;
+      cursor: pointer;
+      font-size: 0.95rem;
+      transition: all 0.25s ease;
+    }
+
+    .tab-btn:hover {
+      color: var(--text-main);
+      border-color: var(--accent);
+    }
+
+    .tab-btn.active {
+      background: var(--accent);
+      color: #0b0e14;
+      border-color: var(--accent);
+      font-weight: 600;
+    }
+
+    /* Сетка карточек */
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+      gap: 24px;
+    }
+
+    .card {
+      background: var(--card-bg);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid var(--card-border);
+      border-radius: 18px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      transition: transform 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease;
+      animation: fadeInScale 0.35s ease forwards;
+    }
+
+    .card.hidden {
+      display: none;
+    }
+
+    @keyframes fadeInScale {
+      from { opacity: 0; transform: translateY(12px) scale(0.98); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .card:hover {
+      transform: translateY(-5px);
+      border-color: rgba(100, 180, 255, 0.5);
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.4);
+    }
+
+    .card-media {
+      position: relative;
+      height: 270px;
+      background: radial-gradient(circle at center, #182234 0%, #0d121c 100%);
+      border-bottom: 1px solid var(--card-border);
+      overflow: hidden;
+    }
+
+    model-viewer {
+      width: 100%;
+      height: 100%;
+      --poster-color: transparent;
+    }
+
+    /* Панель управления 3D камерой */
+    .model-controls {
+      position: absolute;
+      bottom: 10px;
+      left: 10px;
+      right: 10px;
+      display: flex;
+      justify-content: space-between;
+      gap: 4px;
+      background: rgba(11, 14, 20, 0.78);
+      backdrop-filter: blur(6px);
+      padding: 5px;
+      border-radius: 10px;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .ctrl-btn {
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      font-size: 0.75rem;
+      padding: 4px 8px;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+
+    .ctrl-btn:hover {
+      background: rgba(77, 166, 255, 0.2);
+      color: #fff;
+    }
+
+    /* Интерактивные хотспоты для Железа/ЧПУ */
+    .hardware-scene {
+      width: 100%;
+      height: 100%;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: linear-gradient(135deg, #111827, #1e293b);
+    }
+
+    .hardware-scene img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      opacity: 0.85;
+    }
+
+    .hotspot {
+      position: absolute;
+      width: 24px;
+      height: 24px;
+      background: var(--accent);
+      border: 3px solid #fff;
+      border-radius: 50%;
+      cursor: pointer;
+      box-shadow: 0 0 12px var(--accent);
+      transition: transform 0.2s;
+    }
+
+    .hotspot:hover {
+      transform: scale(1.25);
+    }
+
+    .hotspot-tooltip {
+      position: absolute;
+      bottom: 32px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(11, 14, 20, 0.95);
+      color: #fff;
+      padding: 6px 10px;
+      border-radius: 8px;
+      font-size: 0.78rem;
+      white-space: nowrap;
+      border: 1px solid var(--accent);
+      opacity: 0;
+      pointer-events: none;
+      transition: 0.2s;
+    }
+
+    .hotspot:hover .hotspot-tooltip {
+      opacity: 1;
+    }
+
+    /* Превью кода */
+    .code-preview {
+      padding: 18px;
+      font-family: "Fira Code", Consolas, monospace;
+      font-size: 0.8rem;
+      color: #a5d6ff;
+      background: #090d16;
+      height: 100%;
+      overflow: hidden;
+      line-height: 1.5;
+    }
+
+    .code-keyword { color: #ff7b72; }
+    .code-func { color: #d2a8ff; }
+    .code-str { color: #a5d6ff; }
+    .code-comment { color: #6e7681; }
+
+    /* Тело карточки */
+    .card-body {
+      padding: 22px;
+      display: flex;
+      flex-direction: column;
+      flex-grow: 1;
+    }
+
+    .card-category {
+      font-size: 0.8rem;
+      color: var(--accent);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      margin-bottom: 6px;
+      font-weight: 600;
+    }
+
+    .card-title {
+      font-size: 1.25rem;
+      margin-bottom: 10px;
+    }
+
+    .card-desc {
+      color: var(--text-muted);
+      font-size: 0.92rem;
+      margin-bottom: 20px;
+      flex-grow: 1;
+    }
+
+    .card-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-top: 14px;
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+      font-size: 0.85rem;
+      color: var(--text-muted);
+    }
+
+    .card-link {
+      color: var(--accent);
+      text-decoration: none;
+      font-weight: 600;
+      cursor: pointer;
+      background: none;
+      border: none;
+      font-size: 0.9rem;
+    }
+
+    .card-link:hover {
+      color: var(--accent-hover);
+      text-decoration: underline;
+    }
+
+    /* Модальное окно */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(5, 8, 13, 0.82);
+      backdrop-filter: blur(8px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 1000;
+      padding: 20px;
+    }
+
+    .modal-overlay.open {
+      display: flex;
+    }
+
+    .modal-box {
+      background: #131926;
+      border: 1px solid var(--accent);
+      border-radius: 20px;
+      max-width: 680px;
+      width: 100%;
+      padding: 28px;
+      position: relative;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.7);
+      animation: fadeInScale 0.25s ease;
+    }
+
+    .modal-close {
+      position: absolute;
+      top: 18px;
+      right: 20px;
+      background: none;
+      border: none;
+      color: var(--text-muted);
+      font-size: 1.6rem;
+      cursor: pointer;
+    }
+
+    .modal-close:hover { color: #fff; }
+
+    .modal-box h3 {
+      font-size: 1.45rem;
+      margin-bottom: 12px;
+    }
+
+    .modal-box p {
+      color: var(--text-muted);
+      margin-bottom: 16px;
+    }
+
+    .modal-code {
+      background: #090d16;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+            padding: 14px;
+      border-radius: 12px;
+      font-family: Consolas, monospace;
+      font-size: 0.85rem;
+      color: #7ee787;
+      overflow-x: auto;
+      white-space: pre-wrap;
+    }
+
+    /* Всплывающее уведомление */
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      background: var(--accent);
+      color: #0b0e14;
+      font-weight: 600;
+      padding: 12px 20px;
+      border-radius: 12px;
+      box-shadow: 0 8px 20px rgba(77, 166, 255, 0.4);
+      transform: translateY(100px);
+      opacity: 0;
+      transition: 0.3s ease;
+      z-index: 2000;
+    }
+
+    .toast.show {
+      transform: translateY(0);
+      opacity: 1;
+    }
+  </style>
+</head>
+<body>
+  <!-- Интерактивный фон -->
+  <canvas id="bg-canvas"></canvas>
+
+  <div class="container">
+    <!-- Шапка профиля -->
+    <header class="hero">
+      <div class="hero-info">
+        <h1>Инженер-разработчик • 3D • VR • ЧПУ</h1>
+        <p>Создаю 3D-модели под печать и игровые движки, разрабатываю VR-приложения на Unity, пишу Telegram-ботов на Python и работаю с ЧПУ-станками и электроникой.</p>
+        <div class="skills-list">
+          <span class="skill-badge">Blender 3D</span>
+          <span class="skill-badge">3D-печать (FDM / SLA)</span>
+          <span class="skill-badge">Unity &amp; VR</span>
+          <span class="skill-badge">Python / Aiogram</span>
+          <span class="skill-badge">Оператор ЧПУ</span>
+          <span class="skill-badge">Пайка и ремонт плат</span>
+        </div>
+      </div>
+      <div class="hero-actions">
+        <button class="btn-primary" onclick="copyContact('@Vladizloy')">Скопировать Telegram</button>
+        <a href="#projects" class="btn-outline">Смотреть проекты ↓</a>
+      </div>
+    </header>
+
+    <!-- Блок работ и отделов -->
+    <section id="projects" class="portfolio-section">
+      <div class="section-header">
+        <h2>Мои работы и проекты</h2>
+        <div class="tabs">
+          <button class="tab-btn active" data-filter="all">Все</button>
+          <button class="tab-btn" data-filter="3d">3D-модели</button>
+          <button class="tab-btn" data-filter="dev">Код и VR</button>
+          <button class="tab-btn" data-filter="hardware">Железо и ЧПУ</button>
+        </div>
+      </div>
+
+      <div class="grid">
+        <!-- Карточка 1: Первая 3D-модель -->
+        <article class="card" data-category="3d">
+          <div class="card-media">
+            <model-viewer
+              id="model-1"
+              src="models/kub.glb"
+              alt="3D модель куба"
+              auto-rotate
+              camera-controls
+              shadow-intensity="1">
+            </model-viewer>
+            <div class="model-controls">
+              <button class="ctrl-btn" onclick="setOrbit('model-1', '0deg 75deg auto')">Спереди</button>
+              <button class="ctrl-btn" onclick="setOrbit('model-1', '90deg 75deg auto')">Сбоку</button>
+              <button class="ctrl-btn" onclick="setOrbit('model-1', '0deg 0deg auto')">Сверху</button>
+              <button class="ctrl-btn" onclick="toggleLight('model-1')">Свет</button>
+              <button class="ctrl-btn" onclick="openFullscreen('model-1')">⛶</button>
+            </div>
+          </div>
+          <div class="card-body">
+            <span class="card-category">3D-модели • Можно крутить мышкой</span>
+            <h3 class="card-title">Деталь под 3D-печать</h3>
+            <p class="card-desc">Моделирование в Blender, подготовка чистой сетки и допусков для фотополимерной или FDM-печати.</p>
+            <div class="card-footer">
+              <span>Blender • STL / GLB</span>
+              <button class="card-link" onclick="openModal('Деталь под 3D-печать', 'Модель оптимизирована под 3D-печать: проверены нормали, толщина стенок и технологические зазоры.', 'Софт: Blender 4.x\nФорматы: .GLB, .STL\nРекомендуемый слой: 0.16 мм (PETG / ABS)')">Подробнее →</button>
+            </div>
+          </div>
+        </article>
+
+        <!-- Карточка 2: Вторая 3D-модель -->
+        <article class="card" data-category="3d">
+          <div class="card-media">
+            <model-viewer
+              id="model-2"
+              src="models/podhibnik.glb"
+              alt="3D модель подшипника"
+              auto-rotate
+              camera-controls
+              shadow-intensity="1">
+            </model-viewer>
+            <div class="model-controls">
+              <button class="ctrl-btn" onclick="setOrbit('model-2', '0deg 75deg auto')">Спереди</button>
+              <button class="ctrl-btn" onclick="setOrbit('model-2', '90deg 75deg auto')">Сбоку</button>
+              <button class="ctrl-btn" onclick="setOrbit('model-2', '0deg 0deg auto')">Сверху</button>
+              <button class="ctrl-btn" onclick="toggleLight('model-2')">Свет</button>
+              <button class="ctrl-btn" onclick="openFullscreen('model-2')">⛶</button>
+            </div>
+          </div>
+          <div class="card-body">
+            <span class="card-category">3D-модели • Можно крутить мышкой</span>
+            <h3 class="card-title">Механический узел / Подшипник</h3>
+            <p class="card-desc">Твердотельное моделирование (Hard-Surface) с точными зазорами для вращающихся элементов.</p>
+            <div class="card-footer">
+              <span>Blender • Hard-Surface</span>
+              <button class="card-link" onclick="openModal('Механический узел', 'Сборочная 3D-модель с соблюдением посадочных допусков для печати в сборе без склейки.', 'Софт: Blender\nДопуск между кольцами: 0.35 мм\nФормат: GLB / STEP')">Подробнее →</button>
+            </div>
+          </div>
+        </article>
+
+        <!-- Карточка 3: Код / Telegram-бот -->
+        <article class="card" data-category="dev">
+          <div class="card-media">
+            <pre class="code-preview"><span class="code-comment"># Мониторинг выгодных цен</span>
+<span class="code-keyword">async def</span> <span class="code-func">check_market_price</span>(item):
+    avg = <span class="code-keyword">await</span> db.get_avg(item.memory)
+    diff = (avg - item.price) / avg * 100
+    <span class="code-keyword">if</span> diff &gt;= 15:
+        <span class="code-keyword">await</span> bot.send_alert(
+            user_id=ADMIN_ID,
+            text=<span class="code-str">f"🔥 Выгода {diff:.0f}%: {item.title}"</span>
+        )</pre>
+          </div>
+          <div class="card-body">
+            <span class="card-category">Код и VR • Python</span>
+            <h3 class="card-title">Парсер-бот для мониторинга объявлений</h3>
+            <p class="card-desc">Асинхронный Telegram-бот на Python с фильтрацией по объёму памяти, расчётом средней рыночной цены и базой SQLite.</p>
+            <div class="card-footer">
+              <span>Python • Aiogram • SQLite</span>
+              <button class="card-link" onclick="openModal('Парсер-бот на Python', 'Бот отслеживает свежие объявления, группирует их по характеристикам и сравнивает цену со средней по рынку в реальном времени.', 'Стек: Python 3.11, Aiogram 3, aiosqlite, curl_cffi\nФункции: авто-расчёт средней цены, фильтр выгодных предложений, уведомления')">Логика работы →</button>
+            </div>
+          </div>
+        </article>
+
+        <!-- Карточка 4: VR / Unity -->
+        <article class="card" data-category="dev">
+          <div class="card-media">
+            <pre class="code-preview"><span class="code-comment">// Взаимодействие с объектом в VR</span>
+<span class="code-keyword">public class</span> <span class="code-func">VRGrabInteractable</span> : MonoBehaviour {
+    <span class="code-keyword">public void</span> <span class="code-func">OnSelectEntered</span>() {
+        hapticController.SendImpulse(0.6f, 0.15f);
+        highlightShader.SetFloat(<span class="code-str">"_Glow"</span>, 1.0f);
+    }
+}</pre>
+          </div>
+          <div class="card-body">
+            <span class="card-category">Код и VR • Unity C#</span>
+            <h3 class="card-title">VR-симулятор и интерактивные сцены</h3>
+            <p class="card-desc">Разработка VR-проектов на Unity: физика взаимодействия с объектами, оптимизация 3D-моделей и настройка освещения.</p>
+            <div class="card-footer">
+              <span>Unity • C# • XR Toolkit</span>
+              <button class="card-link" onclick="openModal('VR-разработка на Unity', 'Создание виртуальных пространств с тактильной отдачей контроллеров, запеканием света и оптимизацией полигонажа под автономные шлемы.', 'Движок: Unity URP\nЯзык: C#\nSDK: OpenXR / XR Interaction Toolkit')">Подробнее →</button>
+            </div>
+          </div>
+        </article>
+
+        <!-- Карточка 5: Железо и ЧПУ -->
+        <article class="card" data-category="hardware">
+          <div class="card-media">
+            <div class="hardware-scene">
+              <img src="images/printer.png" alt="ЧПУ и электроника">
+              <div class="hotspot" style="top: 35%; left: 30%;">
+                <div class="hotspot-tooltip">Контроль точности и коррекция инструмента</div>
+              </div>
+              <div class="hotspot" style="top: 62%; left: 68%;">
+                <div class="hotspot-tooltip">Пайка SMD-компонентов и диагностика цепей</div>
+              </div>
+            </div>
+          </div>
+          <div class="card-body">
+            <span class="card-category">Железо и ЧПУ • Наведи на точки</span>
+            <h3 class="card-title">Обработка на ЧПУ и ремонт электроники</h3>
+            <p class="card-desc">Опыт работы оператором станков с ЧПУ, чтение чертежей, а также диагностика, пайка и восстановление печатных плат.</p>
+            <div class="card-footer">
+              <span>ЧПУ • Пайка • Диагностика</span>
+                            <button class="card-link" onclick="openModal('ЧПУ и электроника', 'Работа на фрезерных и токарных станках с ЧПУ, наладка инструмента, а также компонентный ремонт и пайка плат.', 'Навыки: G-code, чтение чертежей, SMD/DIP пайка, мультиметр и осциллограф')">Подробнее →</button>
+            </div>
+          </div>
+        </article>
+      </div>
+    </section>
+  </div>
+
+  <!-- Модальное окно -->
+  <div id="modal" class="modal-overlay" onclick="closeModalOnBg(event)">
+    <div class="modal-box">
+      <button class="modal-close" onclick="closeModal()">&times;</button>
+      <h3 id="modal-title">Заголовок</h3>
+      <p id="modal-desc">Описание</p>
+      <div id="modal-tech" class="modal-code">Технические детали</div>
+    </div>
+  </div>
+
+  <!-- Всплывающее уведомление -->
+  <div id="toast" class="toast">Контакт скопирован в буфер обмена!</div>
+
+  <script>
+    // 1. Переключение вкладок с анимацией
+    const tabBtns = document.querySelectorAll('.tab-btn');
+    const cards = document.querySelectorAll('.card');
+
+    tabBtns.forEach(btn => {
+      btn.addEventListener('click', () => {
+        tabBtns.forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+
+        const filter = btn.dataset.filter;
+        cards.forEach(card => {
+          card.classList.remove('hidden');
+          if (filter !== 'all' && card.dataset.category !== filter) {
+            card.classList.add('hidden');
+          } else {
+            card.style.animation = 'none';
+            card.offsetHeight;
+            card.style.animation = null;
+          }
+        });
+      });
+    });
+
+    // 2. Управление 3D-камерой и светом
+    function setOrbit(modelId, orbit) {
+      const viewer = document.getElementById(modelId);
+      if (viewer) viewer.cameraOrbit = orbit;
+    }
+
+    function toggleLight(modelId) {
+      const viewer = document.getElementById(modelId);
+      if (!viewer) return;
+      const current = parseFloat(viewer.getAttribute('exposure') || '1');
+      viewer.setAttribute('exposure', current > 1.2 ? '0.9' : '1.6');
+    }
+
+    function openFullscreen(modelId) {
+      const viewer = document.getElementById(modelId);
+      if (viewer && viewer.requestFullscreen) {
+        viewer.requestFullscreen();
+      }
+    }
+
+    // 3. Модальное окно
+    function openModal(title, desc, tech) {
+      document.getElementById('modal-title').textContent = title;
+      document.getElementById('modal-desc').textContent = desc;
+      document.getElementById('modal-tech').textContent = tech;
+      document.getElementById('modal').classList.add('open');
+    }
+
+    function closeModal() {
+      document.getElementById('modal').classList.remove('open');
+    }
+
+    function closeModalOnBg(e) {
+      if (e.target.id === 'modal') closeModal();
+    }
+
+    // 4. Копирование контакта
+    function copyContact(text) {
+      navigator.clipboard.writeText(text).then(() => {
+        const toast = document.getElementById('toast');
+        toast.classList.add('show');
+        setTimeout(() => toast.classList.remove('show'), 2500);
+      });
+    }
+
+    // 5. Интерактивный фон на Canvas
+    const canvas = document.getElementById('bg-canvas');
+    const ctx = canvas.getContext('2d');
+    let width, height, particles = [];
+    const mouse = { x: null, y: null, radius: 145 };
+
+    window.addEventListener('mousemove', e => {
+      mouse.x = e.x;
+      mouse.y = e.y;
+    });
+
+    window.addEventListener('mouseout', () => {
+      mouse.x = null;
+      mouse.y = null;
+    });
+
+    function initCanvas() {
+      width = canvas.width = window.innerWidth;
+      height = canvas.height = window.innerHeight;
+      particles = [];
+      const count = Math.floor((width * height) / 14000);
+      for (let i = 0; i < count; i++) {
+        particles.push({
+          x: Math.random() * width,
+          y: Math.random() * height,
+          vx: (Math.random() - 0.5) * 0.55,
+          vy: (Math.random() - 0.5) * 0.55,
+          size: Math.random() * 2 + 1
+        });
+      }
+    }
+
+    function animateCanvas() {
+      ctx.clearRect(0, 0, width, height);
+      for (let i = 0; i < particles.length; i++) {
+        const p = particles[i];
+        p.x += p.vx;
+        p.y += p.vy;
+
+        if (p.x < 0 || p.x > width) p.vx *= -1;
+        if (p.y < 0 || p.y > height) p.vy *= -1;
+
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+        ctx.fillStyle = 'rgba(77, 166, 255, 0.65)';
+        ctx.fill();
+
+        for (let j = i + 1; j < particles.length; j++) {
+          const p2 = particles[j];
+          const dist = Math.hypot(p.x - p2.x, p.y - p2.y);
+          if (dist < 115) {
+            ctx.beginPath();
+            ctx.strokeStyle = `rgba(77, 166, 255, ${0.22 * (1 - dist / 115)})`;
+            ctx.lineWidth = 1;
+            ctx.moveTo(p.x, p.y);
+            ctx.lineTo(p2.x, p2.y);
+            ctx.stroke();
+          }
+        }
+
+        if (mouse.x !== null) {
+          const mouseDist = Math.hypot(p.x - mouse.x, p.y - mouse.y);
+          if (mouseDist < mouse.radius) {
+            ctx.beginPath();
+            ctx.strokeStyle = `rgba(130, 200, 255, ${0.55 * (1 - mouseDist / mouse.radius)})`;
+            ctx.lineWidth = 1.2;
+            ctx.moveTo(p.x, p.y);
+            ctx.lineTo(mouse.x, mouse.y);
+            ctx.stroke();
+          }
+        }
+      }
+      requestAnimationFrame(animateCanvas);
+    }
+
+    window.addEventListener('resize', initCanvas);
+    initCanvas();
+    animateCanvas();
+  </script>
+</body>
+</html>
+
+
