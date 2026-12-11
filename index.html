@@ -3,24 +3,44 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Портфолио | 3D, Код, VR и ЧПУ</title>
-  <!-- Локальный скрипт model-viewer из твоей папки -->
+  <title>Vladizloy | 3D, CAD, VR, Python и ЧПУ</title>
   <script type="module" src="model-viewer.min.js"></script>
   <style>
     :root {
-      --bg-color: #0b0e14;
-      --card-bg: rgba(20, 26, 38, 0.65);
-      --card-border: rgba(100, 180, 255, 0.18);
-      --accent: #4da6ff;
-      --accent-hover: #7bbfff;
-      --text-main: #f0f4f8;
-      --text-muted: #94a3b8;
+      --bg-color: #111113;
+      --card-bg: #18181b;
+      --card-border: #27272a;
+      --text-main: #f4f4f5;
+      --text-muted: #a1a1aa;
+      --accent: #f59e0b;
+      --accent-hover: #fbbf24;
+      --accent-glow: rgba(245, 158, 11, 0.16);
+      --accent-rgb: 245, 158, 11;
+    }
+
+    /* Темы акцентов */
+    [data-theme="emerald"] {
+      --accent: #10b981;
+      --accent-hover: #34d399;
+      --accent-glow: rgba(16, 185, 129, 0.16);
+      --accent-rgb: 16, 185, 129;
+    }
+
+    [data-theme="mono"] {
+      --accent: #e4e4e7;
+      --accent-hover: #ffffff;
+      --accent-glow: rgba(228, 228, 231, 0.14);
+      --accent-rgb: 228, 228, 231;
     }
 
     * {
       box-sizing: border-box;
       margin: 0;
       padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
     }
 
     body {
@@ -31,7 +51,18 @@
       overflow-x: hidden;
     }
 
-    /* Интерактивный фон */
+    /* Фишка 13: Полоса прогресса скролла */
+    #scroll-progress {
+      position: fixed;
+      top: 0;
+      left: 0;
+      height: 3px;
+      width: 0%;
+      background: var(--accent);
+      z-index: 3000;
+      transition: width 0.1s linear;
+    }
+
     #bg-canvas {
       position: fixed;
       top: 0;
@@ -43,16 +74,16 @@
     }
 
     .container {
-      max-width: 1200px;
+      max-width: 1220px;
       margin: 0 auto;
-      padding: 40px 20px 80px;
+      padding: 36px 20px 90px;
     }
 
-    /* Шапка профиля и стек */
+    /* Шапка профиля */
     .hero {
+      position: relative;
       background: var(--card-bg);
       backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px);
       border: 1px solid var(--card-border);
       border-radius: 20px;
       padding: 36px;
@@ -64,533 +95,51 @@
       gap: 24px;
     }
 
-    .hero-info {
-      max-width: 680px;
-    }
-
-    .hero h1 {
-      font-size: 2rem;
-      margin-bottom: 10px;
-      background: linear-gradient(90deg, #ffffff, var(--accent));
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-    }
-
-    .hero p {
-      color: var(--text-muted);
-      margin-bottom: 18px;
-      font-size: 1.05rem;
-    }
-
-    .skills-list {
+    /* Фишка 11: Переключатель акцентной темы */
+    .theme-switcher {
+      position: absolute;
+      top: 18px;
+      right: 22px;
       display: flex;
-      flex-wrap: wrap;
+      align-items: center;
       gap: 8px;
-    }
-
-    .skill-badge {
-      background: rgba(77, 166, 255, 0.12);
-      border: 1px solid rgba(77, 166, 255, 0.3);
-      color: var(--accent-hover);
-      padding: 5px 12px;
+      background: rgba(17, 17, 19, 0.7);
+      padding: 5px 10px;
       border-radius: 999px;
-      font-size: 0.85rem;
-      font-weight: 500;
-    }
-
-    .hero-actions {
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-      min-width: 210px;
-    }
-
-    .btn-primary {
-      background: var(--accent);
-      color: #0b0e14;
-      border: none;
-      padding: 12px 20px;
-      border-radius: 12px;
-      font-weight: 600;
-      font-size: 0.95rem;
-      cursor: pointer;
-      transition: 0.2s;
-      text-align: center;
-      text-decoration: none;
-    }
-
-    .btn-primary:hover {
-      background: var(--accent-hover);
-      transform: translateY(-2px);
-    }
-
-    .btn-outline {
-      background: rgba(255, 255, 255, 0.05);
-      color: var(--text-main);
       border: 1px solid var(--card-border);
-      padding: 10px 20px;
-      border-radius: 12px;
-      font-size: 0.9rem;
-      cursor: pointer;
-      transition: 0.2s;
-      text-align: center;
-      text-decoration: none;
     }
 
-    .btn-outline:hover {
-      border-color: var(--accent);
-      background: rgba(77, 166, 255, 0.1);
-    }
-
-    /* Заголовок и вкладки */
-    .section-header {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      align-items: center;
-      gap: 16px;
-      margin-bottom: 28px;
-    }
-
-    .section-header h2 {
-      font-size: 1.6rem;
-    }
-
-    .tabs {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 10px;
-    }
-
-    .tab-btn {
-      background: var(--card-bg);
-      backdrop-filter: blur(8px);
+    .theme-switcher span {
+      font-size: 0.72rem;
       color: var(--text-muted);
-      border: 1px solid var(--card-border);
-      padding: 9px 18px;
-      border-radius: 10px;
-      cursor: pointer;
-      font-size: 0.95rem;
-      transition: all 0.25s ease;
+      margin-right: 2px;
     }
 
-    .tab-btn:hover {
-      color: var(--text-main);
-      border-color: var(--accent);
-    }
-
-    .tab-btn.active {
-      background: var(--accent);
-      color: #0b0e14;
-      border-color: var(--accent);
-      font-weight: 600;
-    }
-
-    /* Сетка карточек */
-    .grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
-      gap: 24px;
-    }
-
-    .card {
-      background: var(--card-bg);
-      backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px);
-      border: 1px solid var(--card-border);
-      border-radius: 18px;
-      overflow: hidden;
-      display: flex;
-      flex-direction: column;
-      transition: transform 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease;
-      animation: fadeInScale 0.35s ease forwards;
-    }
-
-    .card.hidden {
-      display: none;
-    }
-
-    @keyframes fadeInScale {
-      from { opacity: 0; transform: translateY(12px) scale(0.98); }
-      to { opacity: 1; transform: translateY(0) scale(1); }
-    }
-
-    .card:hover {
-      transform: translateY(-5px);
-      border-color: rgba(100, 180, 255, 0.5);
-      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.4);
-    }
-
-    .card-media {
-      position: relative;
-      height: 270px;
-      background: radial-gradient(circle at center, #182234 0%, #0d121c 100%);
-      border-bottom: 1px solid var(--card-border);
-      overflow: hidden;
-    }
-
-    model-viewer {
-      width: 100%;
-      height: 100%;
-      --poster-color: transparent;
-    }
-
-    /* Панель управления 3D камерой */
-    .model-controls {
-      position: absolute;
-      bottom: 10px;
-      left: 10px;
-      right: 10px;
-      display: flex;
-      justify-content: space-between;
-      gap: 4px;
-      background: rgba(11, 14, 20, 0.78);
-      backdrop-filter: blur(6px);
-      padding: 5px;
-      border-radius: 10px;
-      border: 1px solid rgba(255, 255, 255, 0.1);
-    }
-
-    .ctrl-btn {
-      background: transparent;
-      border: none;
-      color: var(--text-muted);
-      font-size: 0.75rem;
-      padding: 4px 8px;
-      border-radius: 6px;
-      cursor: pointer;
-      transition: 0.2s;
-    }
-
-    .ctrl-btn:hover {
-      background: rgba(77, 166, 255, 0.2);
-      color: #fff;
-    }
-
-    /* Интерактивные хотспоты для Железа/ЧПУ */
-    .hardware-scene {
-      width: 100%;
-      height: 100%;
-      position: relative;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      background: linear-gradient(135deg, #111827, #1e293b);
-    }
-
-    .hardware-scene img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      opacity: 0.85;
-    }
-
-    .hotspot {
-      position: absolute;
-      width: 24px;
-      height: 24px;
-      background: var(--accent);
-      border: 3px solid #fff;
+    .theme-dot {
+      width: 14px;
+      height: 14px;
       border-radius: 50%;
+      border: 2px solid transparent;
       cursor: pointer;
-      box-shadow: 0 0 12px var(--accent);
       transition: transform 0.2s;
     }
 
-    .hotspot:hover {
-      transform: scale(1.25);
+    .theme-dot:hover { transform: scale(1.2); }
+    .theme-dot.active { border-color: #fff; transform: scale(1.15); }
+    .theme-dot[data-set="amber"] { background: #f59e0b; }
+    .theme-dot[data-set="emerald"] { background: #10b981; }
+    .theme-dot[data-set="mono"] { background: #e4e4e7; }
+
+    .hero-info {
+      max-width: 690px;
     }
 
-    .hotspot-tooltip {
-      position: absolute;
-      bottom: 32px;
-      left: 50%;
-      transform: translateX(-50%);
-      background: rgba(11, 14, 20, 0.95);
-      color: #fff;
-      padding: 6px 10px;
-      border-radius: 8px;
-      font-size: 0.78rem;
-      white-space: nowrap;
-      border: 1px solid var(--accent);
-      opacity: 0;
-      pointer-events: none;
-      transition: 0.2s;
-    }
-
-    .hotspot:hover .hotspot-tooltip {
-      opacity: 1;
-    }
-
-    /* Превью кода */
-    .code-preview {
-      padding: 18px;
-      font-family: "Fira Code", Consolas, monospace;
-      font-size: 0.8rem;
-      color: #a5d6ff;
-      background: #090d16;
-      height: 100%;
-      overflow: hidden;
-      line-height: 1.5;
-    }
-
-    .code-keyword { color: #ff7b72; }
-    .code-func { color: #d2a8ff; }
-    .code-str { color: #a5d6ff; }
-    .code-comment { color: #6e7681; }
-
-    /* Тело карточки */
-    .card-body {
-      padding: 22px;
-      display: flex;
-      flex-direction: column;
-      flex-grow: 1;
-    }
-
-    .card-category {
-      font-size: 0.8rem;
-      color: var(--accent);
-      text-transform: uppercase;
-      letter-spacing: 0.5px;
-      margin-bottom: 6px;
-      font-weight: 600;
-    }
-
-    .card-title {
-      font-size: 1.25rem;
-      margin-bottom: 10px;
-    }
-
-    .card-desc {
-      color: var(--text-muted);
-      font-size: 0.92rem;
-      margin-bottom: 20px;
-      flex-grow: 1;
-    }
-
-    .card-footer {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding-top: 14px;
-      border-top: 1px solid rgba(255, 255, 255, 0.08);
-      font-size: 0.85rem;
-      color: var(--text-muted);
-    }
-
-    .card-link {
-      color: var(--accent);
-      text-decoration: none;
-      font-weight: 600;
-      cursor: pointer;
-      background: none;
-      border: none;
-      font-size: 0.9rem;
-    }
-
-    .card-link:hover {
-      color: var(--accent-hover);
-      text-decoration: underline;
-    }
-
-    /* Модальное окно */
-    .modal-overlay {
-      position: fixed;
-      inset: 0;
-      background: rgba(5, 8, 13, 0.82);
-      backdrop-filter: blur(8px);
-      display: none;
-      align-items: center;
-      justify-content: center;
-      z-index: 1000;
-      padding: 20px;
-    }
-
-    .modal-overlay.open {
-      display: flex;
-    }
-
-    .modal-box {
-      background: #131926;
-      border: 1px solid var(--accent);
-      border-radius: 20px;
-      max-width: 680px;
-      width: 100%;
-      padding: 28px;
-      position: relative;
-      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.7);
-      animation: fadeInScale 0.25s ease;
-    }
-
-    .modal-close {
-      position: absolute;
-      top: 18px;
-      right: 20px;
-      background: none;
-      border: none;
-      color: var(--text-muted);
-      font-size: 1.6rem;
-      cursor: pointer;
-    }
-
-    .modal-close:hover { color: #fff; }
-
-    .modal-box h3 {
-      font-size: 1.45rem;
-      margin-bottom: 12px;
-    }
-
-    .modal-box p {
-      color: var(--text-muted);
-      margin-bottom: 16px;
-    }
-
-    .modal-code {
-      background: #090d16;
-      border: 1px solid rgba(255, 255, 255, 0.1);
-            padding: 14px;
-      border-radius: 12px;
-      font-family: Consolas, monospace;
-      font-size: 0.85rem;
-      color: #7ee787;
-      overflow-x: auto;
-      white-space: pre-wrap;
-    }
-
-    /* Всплывающее уведомление */
-    .toast {
-      position: fixed;
-      bottom: 24px;
-      right: 24px;
-      background: var(--accent);
-      color: #0b0e14;
-      font-weight: 600;
-      padding: 12px 20px;
-      border-radius: 12px;
-      box-shadow: 0 8px 20px rgba(77, 166, 255, 0.4);
-      transform: translateY(100px);
-      opacity: 0;
-      transition: 0.3s ease;
-      z-index: 2000;
-    }
-
-    .toast.show {
-      transform: translateY(0);
-      opacity: 1;
-    }
-        /* === АДАПТАЦИЯ ПОД ТЕЛЕФОН === */
-    @media (max-width: 768px) {
-      .container {
-        padding: 20px 14px 60px;
-      }
-
-      .hero {
-        padding: 24px 18px;
-        gap: 18px;
-      }
-
-      .hero h1 {
-        font-size: 1.55rem;
-        line-height: 1.3;
-      }
-
-      .hero p {
-        font-size: 0.95rem;
-      }
-
-      .hero-actions {
-        width: 100%;
-        min-width: unset;
-      }
-
-      .section-header h2 {
-        font-size: 1.35rem;
-      }
-
-      /* Компактные вкладки в один ряд с прокруткой */
-      .tabs {
-        width: 100%;
-        flex-wrap: nowrap;
-        overflow-x: auto;
-        padding-bottom: 4px;
-        -webkit-overflow-scrolling: touch;
-      }
-
-      .tab-btn {
-        white-space: nowrap;
-        padding: 8px 14px;
-        font-size: 0.88rem;
-      }
-
-      /* Карточки строго по ширине экрана без вылезания */
-      .grid {
-        grid-template-columns: 1fr;
-        gap: 18px;
-      }
-
-      .card-media {
-        height: 240px;
-      }
-
-      .card-body {
-        padding: 18px 16px;
-      }
-
-      .card-title {
-        font-size: 1.15rem;
-      }
-
-      /* Код внутри карточек не обрезается по правому краю */
-      .code-preview {
-        font-size: 0.72rem;
-        padding: 14px;
-        overflow-x: auto;
-        white-space: pre;
-      }
-
-      /* Подсказки хотспотов на телефоне по центру карточки */
-      .hotspot-tooltip {
-        position: fixed;
-        bottom: 80px;
-        left: 50%;
-        transform: translateX(-50%);
-        white-space: normal;
-        max-width: 85vw;
-        text-align: center;
-        z-index: 1500;
-      }
-
-      .hotspot.active .hotspot-tooltip {
-        opacity: 1;
-      }
-    }
-          .views-counter {
-      display: none; /* Скрыто от обычных посетителей */
-      text-align: center;
-      font-size: 0.85rem;
-      color: var(--text-muted);
-      background: rgba(255, 255, 255, 0.03);
-      border: 1px solid rgba(255, 255, 255, 0.08);
-      padding: 7px 14px;
-      border-radius: 10px;
-      user-select: none;
-    }
-
-    .views-counter.visible {
-      display: block; /* Показывается только тебе */
-    }
-
-    .views-counter span {
-      color: var(--accent);
-      font-weight: 600;
-    }
-    /* === СТИЛИ ДЛЯ ОБНОВЛЁННОЙ ШАПКИ VLADIZLOY === */
     .status-pill {
       display: inline-flex;
       align-items: center;
       gap: 8px;
-      background: rgba(77, 166, 255, 0.1);
-      border: 1px solid rgba(77, 166, 255, 0.28);
+      background: rgba(var(--accent-rgb), 0.1);
+      border: 1px solid rgba(var(--accent-rgb), 0.3);
       padding: 5px 12px;
       border-radius: 999px;
       font-size: 0.8rem;
@@ -617,10 +166,10 @@
       font-weight: 800;
       letter-spacing: 0.5px;
       margin-bottom: 4px;
-      background: linear-gradient(90deg, #ffffff 0%, #7bbfff 55%, #4da6ff 100%);
+      background: linear-gradient(90deg, #ffffff 0%, var(--accent-hover) 55%, var(--accent) 100%);
       -webkit-background-clip: text;
       -webkit-text-fill-color: transparent;
-      cursor: pointer; /* для секретных 5 кликов по счётчику */
+      cursor: pointer;
       user-select: none;
     }
 
@@ -649,7 +198,7 @@
 
     .metric-item {
       background: rgba(255, 255, 255, 0.03);
-      border: 1px solid rgba(100, 180, 255, 0.14);
+      border: 1px solid var(--card-border);
       border-radius: 12px;
       padding: 10px 12px;
     }
@@ -668,69 +217,683 @@
       color: var(--text-muted);
     }
 
-    @media (max-width: 768px) {
-      .hero h1.nickname {
-        font-size: 2.1rem;
-      }
-
-      .hero-subtitle {
-        font-size: 0.9rem;
-      }
-
-      .hero-metrics {
-        grid-template-columns: 1fr;
-        gap: 8px;
-      }
-    }
-
-    .hero-metrics {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
+    .hero-actions {
+      display: flex;
+      flex-direction: column;
       gap: 12px;
-      margin-top: 22px;
-      padding-top: 18px;
-      border-top: 1px solid rgba(255, 255, 255, 0.08);
+      min-width: 215px;
+      margin-top: 18px;
     }
 
-    .metric-item {
-      background: rgba(255, 255, 255, 0.03);
-      border: 1px solid rgba(100, 180, 255, 0.14);
+    .btn-primary {
+      background: var(--accent);
+      color: #111113;
+      border: none;
+      padding: 12px 20px;
       border-radius: 12px;
-      padding: 10px 12px;
-    }
-
-    .metric-val {
-      display: block;
-      font-weight: 700;
+      font-weight: 600;
       font-size: 0.95rem;
-      color: #fff;
-      margin-bottom: 2px;
+      cursor: pointer;
+      transition: 0.2s;
+      text-align: center;
+      text-decoration: none;
     }
 
-    .metric-label {
-      display: block;
+    .btn-primary:hover {
+      background: var(--accent-hover);
+      transform: translateY(-2px);
+    }
+
+    .btn-outline {
+      background: rgba(255, 255, 255, 0.04);
+      color: var(--text-main);
+      border: 1px solid var(--card-border);
+      padding: 10px 20px;
+      border-radius: 12px;
+      font-size: 0.9rem;
+      cursor: pointer;
+      transition: 0.2s;
+      text-align: center;
+      text-decoration: none;
+    }
+
+    .btn-outline:hover {
+      border-color: var(--accent);
+      background: rgba(var(--accent-rgb), 0.1);
+    }
+
+    .views-counter {
+      display: none;
+      text-align: center;
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid var(--card-border);
+      padding: 7px 14px;
+      border-radius: 10px;
+    }
+
+    .views-counter.visible { display: block; }
+    .views-counter span { color: var(--accent); font-weight: 600; }
+
+    /* Панель фильтрации и поиска */
+    .section-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+
+    .section-header h2 { font-size: 1.6rem; }
+
+    .controls-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 12px;
+      width: 100%;
+      justify-content: space-between;
+      margin-bottom: 24px;
+    }
+
+    .tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .tab-btn {
+      background: var(--card-bg);
+      color: var(--text-muted);
+      border: 1px solid var(--card-border);
+      padding: 8px 16px;
+      border-radius: 10px;
+      cursor: pointer;
+      font-size: 0.9rem;
+      transition: all 0.2s ease;
+    }
+
+    .tab-btn:hover {
+      color: var(--text-main);
+      border-color: var(--accent);
+    }
+
+    .tab-btn.active {
+      background: var(--accent);
+      color: #111113;
+      border-color: var(--accent);
+      font-weight: 600;
+    }
+
+    /* Фишка 14: Поиск по проектам */
+    .search-box {
+      position: relative;
+      min-width: 240px;
+    }
+
+    .search-box input {
+      width: 100%;
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      color: var(--text-main);
+      padding: 9px 14px;
+      border-radius: 10px;
+      font-size: 0.9rem;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    .search-box input:focus {
+      border-color: var(--accent);
+    }
+
+    /* Сетка карточек */
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(360px, 1fr));
+      gap: 24px;
+    }
+
+    .card {
+      position: relative;
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 16px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      transform-style: preserve-3d;
+      transition: border-color 0.25s ease, box-shadow 0.25s ease, opacity 0.4s ease, transform 0.2s ease;
+    }
+
+    /* Фишка 17: Анимация появления при скролле */
+    .card.reveal {
+      opacity: 0;
+      transform: translateY(24px);
+    }
+
+    .card.reveal.in-view {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .card.hidden { display: none; }
+
+    .card:hover {
+      border-color: var(--accent);
+      box-shadow: 0 14px 34px rgba(0, 0, 0, 0.55);
+    }
+
+    .card-media {
+      position: relative;
+      height: 300px;
+      background: radial-gradient(circle at center, #232329 0%, #111113 100%);
+      border-bottom: 1px solid var(--card-border);
+      overflow: hidden;
+    }
+
+    /* Фишка 12: CAD-сетка и маркеры по углам */
+    .cad-hud {
+      position: absolute;
+      inset: 8px;
+      pointer-events: none;
+      z-index: 3;
+      border: 1px dashed rgba(255, 255, 255, 0.06);
+      border-radius: 8px;
+    }
+
+        .cad-badge {
+      position: absolute;
+      bottom: 52px; /* Переносим бейдж с размерами и полигонами прямо над нижней панелью камеры */
+      left: 10px;
+      background: rgba(17, 17, 19, 0.85);
+      border: 1px solid var(--card-border);
+      color: var(--text-muted);
+      font-family: Consolas, monospace;
+      font-size: 0.72rem;
+      padding: 3px 8px;
+      border-radius: 6px;
+      backdrop-filter: blur(4px);
+    }
+
+    .cad-badge strong {
+      color: var(--accent);
+    }
+
+    /* Верхняя панель быстрых 3D-инструментов (STL, X-Ray, Clay, Размеры) */
+    .model-top-tools {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      right: 10px;
+      z-index: 6;
+      display: flex;
+      gap: 5px;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+
+    .tool-chip {
+      background: rgba(17, 17, 19, 0.85);
+      border: 1px solid var(--card-border);
+      color: var(--text-main);
+      font-size: 0.72rem;
+      padding: 4px 8px;
+      border-radius: 6px;
+      cursor: pointer;
+      backdrop-filter: blur(4px);
+      transition: 0.2s;
+    }
+
+    .tool-chip:hover {
+      border-color: var(--accent);
+      color: var(--accent-hover);
+    }
+
+    .tool-chip.active {
+      background: var(--accent);
+      color: #111113;
+      border-color: var(--accent);
+      font-weight: 600;
+    }
+
+    model-viewer {
+      width: 100%;
+      height: 100%;
+      --poster-color: transparent;
+      --progress-bar-color: var(--accent);
+      --progress-bar-height: 3px;
+    }
+
+    /* Нижняя панель управления 3D камерой */
+    .model-controls {
+      position: absolute;
+      bottom: 10px;
+      left: 10px;
+      right: 10px;
+      z-index: 6;
+      display: flex;
+      justify-content: space-between;
+      gap: 3px;
+      background: rgba(17, 17, 19, 0.88);
+      backdrop-filter: blur(6px);
+      padding: 5px;
+      border-radius: 10px;
+      border: 1px solid var(--card-border);
+    }
+
+    .ctrl-btn {
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      font-size: 0.73rem;
+      padding: 4px 6px;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: 0.2s;
+      white-space: nowrap;
+    }
+
+    .ctrl-btn:hover {
+      background: rgba(var(--accent-rgb), 0.2);
+      color: #fff;
+    }
+
+    .ctrl-btn.active {
+      background: var(--accent);
+      color: #111113;
+      font-weight: 600;
+    }
+
+    /* Интерактивные хотспоты */
+    .hardware-scene {
+      width: 100%;
+      height: 100%;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: linear-gradient(135deg, #18181b, #27272a);
+    }
+
+    .hardware-scene img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      opacity: 0.85;
+    }
+
+    .hotspot {
+      position: absolute;
+      z-index: 4;
+      width: 24px;
+      height: 24px;
+      background: var(--accent);
+      border: 3px solid #fff;
+      border-radius: 50%;
+      cursor: pointer;
+      box-shadow: 0 0 12px var(--accent);
+      transition: transform 0.2s;
+    }
+
+    .hotspot:hover { transform: scale(1.25); }
+
+    .hotspot-tooltip {
+      position: absolute;
+      bottom: 32px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(17, 17, 19, 0.95);
+      color: #fff;
+      padding: 6px 10px;
+      border-radius: 8px;
       font-size: 0.78rem;
+      white-space: nowrap;
+      border: 1px solid var(--accent);
+      opacity: 0;
+      pointer-events: none;
+      transition: 0.2s;
+    }
+
+    .hotspot:hover .hotspot-tooltip { opacity: 1; }
+
+    /* Превью кода + кнопка копирования */
+    .code-wrapper {
+      position: relative;
+      height: 100%;
+    }
+
+    .copy-code-btn {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      z-index: 5;
+      background: rgba(24, 24, 27, 0.9);
+      border: 1px solid var(--card-border);
+      color: var(--text-muted);
+      font-size: 0.72rem;
+      padding: 4px 9px;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+
+    .copy-code-btn:hover {
+      border-color: var(--accent);
+      color: #fff;
+    }
+
+    .code-preview {
+      padding: 18px;
+      font-family: "Fira Code", Consolas, monospace;
+      font-size: 0.8rem;
+      color: #e4e4e7;
+      background: #0d0d0f;
+      height: 100%;
+      overflow: hidden;
+      line-height: 1.5;
+    }
+
+    .code-keyword { color: #fb923c; }
+    .code-func { color: var(--accent-hover); }
+    .code-str { color: #a3e635; }
+    .code-comment { color: #71717a; }
+
+    /* Тело карточки */
+    .card-body {
+      position: relative;
+      z-index: 2;
+      padding: 22px;
+      display: flex;
+      flex-direction: column;
+      flex-grow: 1;
+    }
+
+    .card-category {
+      font-size: 0.78rem;
+      color: var(--accent);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      margin-bottom: 6px;
+      font-weight: 600;
+    }
+
+    .card-title {
+      font-size: 1.22rem;
+      margin-bottom: 10px;
+    }
+
+    .card-desc {
+      color: var(--text-muted);
+      font-size: 0.92rem;
+      margin-bottom: 20px;
+      flex-grow: 1;
+    }
+
+    .card-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-top: 14px;
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+      font-size: 0.84rem;
       color: var(--text-muted);
     }
 
+    .card-link {
+      color: var(--accent);
+      text-decoration: none;
+      font-weight: 600;
+      cursor: pointer;
+      background: none;
+      border: none;
+      font-size: 0.9rem;
+    }
+
+    .card-link:hover {
+      color: var(--accent-hover);
+      text-decoration: underline;
+    }
+
+    /* Модальное окно */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(9, 9, 11, 0.85);
+      backdrop-filter: blur(8px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 1000;
+      padding: 20px;
+    }
+
+    .modal-overlay.open { display: flex; }
+
+    .modal-box {
+      background: var(--card-bg);
+      border: 1px solid var(--accent);
+      border-radius: 20px;
+      max-width: 680px;
+      width: 100%;
+      padding: 28px;
+      position: relative;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.7);
+    }
+
+    .modal-close {
+      position: absolute;
+      top: 18px;
+      right: 20px;
+      background: none;
+      border: none;
+      color: var(--text-muted);
+      font-size: 1.6rem;
+      cursor: pointer;
+    }
+
+    .modal-close:hover { color: #fff; }
+    .modal-box h3 { font-size: 1.45rem; margin-bottom: 12px; }
+    .modal-box p { color: var(--text-muted); margin-bottom: 16px; }
+
+    .modal-code {
+      background: #0d0d0f;
+      border: 1px solid var(--card-border);
+      padding: 14px;
+      border-radius: 12px;
+      font-family: Consolas, monospace;
+      font-size: 0.85rem;
+      color: var(--accent-hover);
+      overflow-x: auto;
+      white-space: pre-wrap;
+    }
+
+    /* Кнопка Наверх */
+    #scroll-top-btn {
+      position: fixed;
+      bottom: 24px;
+      left: 24px;
+      width: 42px;
+      height: 42px;
+      border-radius: 12px;
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      color: var(--accent);
+      font-size: 1.1rem;
+      cursor: pointer;
+      opacity: 0;
+      pointer-events: none;
+      transition: 0.25s;
+      z-index: 1500;
+    }
+
+    #scroll-top-btn.visible {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    #scroll-top-btn:hover {
+      border-color: var(--accent);
+      transform: translateY(-3px);
+    }
+
+    /* Уведомление */
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      background: var(--accent);
+      color: #111113;
+      font-weight: 600;
+      padding: 12px 20px;
+      border-radius: 12px;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.45);
+      transform: translateY(100px);
+      opacity: 0;
+      transition: 0.3s ease;
+      z-index: 2000;
+    }
+
+    .toast.show { transform: translateY(0); opacity: 1; }
+
     @media (max-width: 768px) {
-      .hero-metrics {
-        grid-template-columns: 1fr;
-        gap: 8px;
-      }
+      .container { padding: 20px 14px 70px; }
+      .hero { padding: 44px 18px 24px; }
+      .hero h1.nickname { font-size: 2.1rem; }
+      .hero-metrics { grid-template-columns: 1fr; }
+      .hero-actions { width: 100%; }
+      .grid { grid-template-columns: 1fr; }
+      .search-box { width: 100%; }
+      .card-media { height: 270px; }
+    }
+        /* Блок приветствия / описания во вкладке "Общее" */
+    .general-overview {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-left: 4px solid var(--accent);
+      border-radius: 16px;
+      padding: 24px 28px;
+      margin-bottom: 28px;
+      animation: fadeInScale 0.25s ease;
+    }
+
+    .general-overview.hidden {
+      display: none;
+    }
+
+    .general-overview h3 {
+      font-size: 1.25rem;
+      margin-bottom: 8px;
+      color: var(--text-main);
+    }
+
+    .general-overview p {
+      color: var(--text-muted);
+      font-size: 0.96rem;
+      line-height: 1.65;
+    }
+
+    /* Бейдж размеров/полигонов в левом нижнем углу 3D-окна (без наложения) */
+    .cad-badge {
+      position: absolute;
+      bottom: 52px;
+      left: 10px;
+      background: rgba(17, 17, 19, 0.85);
+      border: 1px solid var(--card-border);
+      color: var(--text-muted);
+      font-family: Consolas, monospace;
+      font-size: 0.72rem;
+      padding: 3px 8px;
+      border-radius: 6px;
+      backdrop-filter: blur(4px);
+    }
+
+    .model-top-tools {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      right: 10px;
+      z-index: 6;
+      display: flex;
+      gap: 5px;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+        /* Окно подтверждения скачивания STL */
+    .stl-confirm-head {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      margin-bottom: 16px;
+    }
+
+    .stl-file-icon {
+      width: 48px;
+      height: 48px;
+      border-radius: 12px;
+      background: rgba(var(--accent-rgb), 0.14);
+      border: 1px solid var(--accent);
+      color: var(--accent);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .stl-meta-box {
+      background: #0d0d0f;
+      border: 1px solid var(--card-border);
+      border-radius: 12px;
+      padding: 14px 16px;
+      margin-bottom: 20px;
+      font-size: 0.9rem;
+      line-height: 1.7;
+    }
+
+    .stl-meta-box div {
+      display: flex;
+      justify-content: space-between;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+      padding: 4px 0;
+    }
+
+    .stl-meta-box div:last-child {
+      border-bottom: none;
+    }
+
+    .stl-meta-box span {
+      color: var(--text-muted);
+    }
+
+    .stl-meta-box strong {
+      color: var(--text-main);
+      font-family: Consolas, monospace;
+    }
+
+    .stl-confirm-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
     }
 
 
   </style>
 </head>
 <body>
-  <!-- Интерактивный фон -->
+  <div id="scroll-progress"></div>
   <canvas id="bg-canvas"></canvas>
 
   <div class="container">
-    <!-- Шапка профиля -->
-        <!-- Шапка профиля -->
     <header class="hero">
+      <div class="theme-switcher" title="Цвет акцента">
+        <span>Акцент:</span>
+        <button class="theme-dot active" data-set="amber" onclick="setTheme('amber', this)"></button>
+        <button class="theme-dot" data-set="emerald" onclick="setTheme('emerald', this)"></button>
+        <button class="theme-dot" data-set="mono" onclick="setTheme('mono', this)"></button>
+      </div>
+
       <div class="hero-info">
         <div class="status-pill">
           <span class="status-dot"></span>
@@ -744,27 +907,9 @@
           Привет! Я инженер-практик с опытом работы на станках с ЧПУ и техническим образованием. Соединяю цифровой мир и реальное железо: моделирую детали под 3D-печать в Blender, создаю интерактивные VR-сцены на Unity, пишу Telegram-ботов на Python и занимаюсь диагностикой и пайкой электроники.
         </p>
 
-                <!-- Три карточки-метрики -->
         <div class="hero-metrics">
           <div class="metric-item">
-            <span class="metric-val">3D + CAD</span>
-            <span class="metric-label">Модели под печать и VR</span>
-          </div>
-          <div class="metric-item">
-            <span class="metric-val">ЧПУ &amp; Железо</span>
-            <span class="metric-label">Точность, допуски, пайка</span>
-          </div>
-          <div class="metric-item">
-            <span class="metric-val">Python / C#</span>
-            <span class="metric-label">Боты, парсеры, интерактив</span>
-          </div>
-        </div>
-
-
-        <!-- Мини-статистика компетенций -->
-        <div class="hero-metrics">
-          <div class="metric-item">
-            <span class="metric-val">3D + CAD</span>
+                        <span class="metric-val">3D + CAD</span>
             <span class="metric-label">Модели под печать и VR</span>
           </div>
           <div class="metric-item">
@@ -779,7 +924,7 @@
       </div>
 
       <div class="hero-actions">
-        <button class="btn-primary" onclick="copyContact('@Vladizloy')">Скопировать Telegram</button>
+        <button class="btn-primary" onclick="copyText('@Vladizloy', 'Telegram @Vladizloy скопирован!')">Скопировать Telegram</button>
         <a href="https://github.com" target="_blank" class="btn-outline">Профиль GitHub ↗</a>
         <a href="#projects" class="btn-outline">Смотреть проекты ↓</a>
         <div class="views-counter" title="Уникальные загрузки страницы">
@@ -788,46 +933,76 @@
       </div>
     </header>
 
-
-    <!-- Блок работ и отделов -->
-    <section id="projects" class="portfolio-section">
+        <section id="projects" class="portfolio-section">
       <div class="section-header">
         <h2>Мои работы и проекты</h2>
+      </div>
+
+      <div class="controls-bar">
         <div class="tabs">
-          <button class="tab-btn active" data-filter="all">Все</button>
+          <button class="tab-btn active" data-filter="general">Общее</button>
           <button class="tab-btn" data-filter="3d">3D-модели</button>
           <button class="tab-btn" data-filter="dev">Код и VR</button>
           <button class="tab-btn" data-filter="hardware">Железо и ЧПУ</button>
         </div>
+
+        <div class="search-box">
+          <input type="text" id="project-search" placeholder="Поиск по проектам (нажмите /)..." oninput="filterProjects()">
+        </div>
+      </div>
+
+      <!-- Описание для вкладки "Общее" (редактируется здесь) -->
+      <div id="general-overview" class="general-overview">
+        <h3>О моём подходе и ключевых проектах</h3>
+        <p>
+          Здесь собраны мои лучшие и наиболее показательные работы на стыке инженерного дела, 3D-моделирования и программирования. Вы можете покрутить 3D-детали прямо в браузере, оценить их сетку и габариты, посмотреть архитектуру Python-ботов и VR-сцен, а также перейти в нужную вкладку выше, чтобы увидеть все проекты по направлениям.
+        </p>
       </div>
 
       <div class="grid">
-        <!-- Карточка 1: Первая 3D-модель -->
-        <article class="card" data-category="3d">
+        <!-- Карточка 1 (входит в лучшие работы: data-featured="true") -->
+        <article class="card reveal" data-category="3d" data-featured="true">
+
           <div class="card-media">
+            <div class="cad-hud">
+              <div class="cad-badge" id="info-model-1">CAD VIEW • <strong>GLB</strong></div>
+            </div>
+
+            <div class="model-top-tools">
+  <button class="tool-chip" onclick="toggleWireframe('model-1', this)">Сетка</button>
+  <button class="tool-chip" onclick="toggleXRay('model-1', this)">Рентген</button>
+  <button class="tool-chip" onclick="toggleClay('model-1', this)">Глина</button>
+  <button class="tool-chip" onclick="toggleMeasure('model-1', this)">Габариты</button>
+  <button class="tool-chip" onclick="exportSTL('model-1', 'kub.stl')">⬇ .STL</button>
+</div>
+
+
             <model-viewer
               id="model-1"
               src="models/kub.glb"
               alt="3D модель куба"
               auto-rotate
+              rotation-per-second="18deg"
               camera-controls
               touch-action="pan-y"
               bounds="tight"
-              loading="lazy"
-              shadow-intensity="1">
+              shadow-intensity="1"
+              ondblclick="resetCamera('model-1')">
             </model-viewer>
+
             <div class="model-controls">
               <button class="ctrl-btn" onclick="setOrbit('model-1', '0deg 75deg auto')">Спереди</button>
               <button class="ctrl-btn" onclick="setOrbit('model-1', '90deg 75deg auto')">Сбоку</button>
               <button class="ctrl-btn" onclick="setOrbit('model-1', '0deg 0deg auto')">Сверху</button>
+              <button class="ctrl-btn active" onclick="toggleRotate('model-1', this)">Авто-вращ.</button>
               <button class="ctrl-btn" onclick="toggleLight('model-1')">Свет</button>
               <button class="ctrl-btn" onclick="openFullscreen('model-1')">⛶</button>
             </div>
           </div>
           <div class="card-body">
-            <span class="card-category">3D-модели • Можно крутить мышкой</span>
+            <span class="card-category">3D-модели • Двойной клик = сброс камеры</span>
             <h3 class="card-title">Деталь под 3D-печать</h3>
-            <p class="card-desc">Моделирование в Blender, подготовка чистой сетки и допусков для фотополимерной или FDM-печати.</p>
+            <p class="card-desc">Моделирование в Blender, подготовка чистой сетки и допусков для фотополимерной или FDM-печати. Доступна прямая выгрузка в STL.</p>
             <div class="card-footer">
               <span>Blender • STL / GLB</span>
               <button class="card-link" onclick="openModal('Деталь под 3D-печать', 'Модель оптимизирована под 3D-печать: проверены нормали, толщина стенок и технологические зазоры.', 'Софт: Blender 4.x\nФорматы: .GLB, .STL\nРекомендуемый слой: 0.16 мм (PETG / ABS)')">Подробнее →</button>
@@ -835,32 +1010,47 @@
           </div>
         </article>
 
-        <!-- Карточка 2: Вторая 3D-модель -->
-        <article class="card" data-category="3d">
+        <!-- Карточка 2 (входит в лучшие работы: data-featured="true") -->
+        <article class="card reveal" data-category="3d" data-featured="true">
           <div class="card-media">
+            <div class="cad-hud">
+              <div class="cad-badge" id="info-model-2">CAD VIEW • <strong>GLB</strong></div>
+            </div>
+
+            <div class="model-top-tools">
+              <button class="tool-chip" onclick="toggleWireframe('model-2', this)">Сетка</button>
+              <button class="tool-chip" onclick="toggleXRay('model-2', this)">Рентген</button>
+              <button class="tool-chip" onclick="toggleClay('model-2', this)">Глина</button>
+              <button class="tool-chip" onclick="toggleMeasure('model-2', this)">Габариты</button>
+              <button class="tool-chip" onclick="exportSTL('model-2', 'podhibnik.stl')">⬇ .STL</button>
+            </div>
+
             <model-viewer
               id="model-2"
               src="models/Podhibnik.glb"
               alt="3D модель подшипника"
               auto-rotate
+              rotation-per-second="18deg"
               camera-controls
               touch-action="pan-y"
               bounds="tight"
-              loading="lazy"
-              shadow-intensity="1">
+              shadow-intensity="1"
+              ondblclick="resetCamera('model-2')">
             </model-viewer>
+
             <div class="model-controls">
               <button class="ctrl-btn" onclick="setOrbit('model-2', '0deg 75deg auto')">Спереди</button>
               <button class="ctrl-btn" onclick="setOrbit('model-2', '90deg 75deg auto')">Сбоку</button>
               <button class="ctrl-btn" onclick="setOrbit('model-2', '0deg 0deg auto')">Сверху</button>
+              <button class="ctrl-btn active" onclick="toggleRotate('model-2', this)">Авто-вращ.</button>
               <button class="ctrl-btn" onclick="toggleLight('model-2')">Свет</button>
               <button class="ctrl-btn" onclick="openFullscreen('model-2')">⛶</button>
             </div>
           </div>
           <div class="card-body">
-            <span class="card-category">3D-модели • Можно крутить мышкой</span>
+            <span class="card-category">3D-модели • Двойной клик = сброс камеры</span>
             <h3 class="card-title">Механический узел / Подшипник</h3>
-            <p class="card-desc">Твердотельное моделирование (Hard-Surface) с точными зазорами для вращающихся элементов.</p>
+            <p class="card-desc">Твердотельное моделирование (Hard-Surface) с точными зазорами для вращающихся элементов. Используйте режим «Рентген» для осмотра тел качения.</p>
             <div class="card-footer">
               <span>Blender • Hard-Surface</span>
               <button class="card-link" onclick="openModal('Механический узел', 'Сборочная 3D-модель с соблюдением посадочных допусков для печати в сборе без склейки.', 'Софт: Blender\nДопуск между кольцами: 0.35 мм\nФормат: GLB / STEP')">Подробнее →</button>
@@ -868,10 +1058,12 @@
           </div>
         </article>
 
-        <!-- Карточка 3: Код / Telegram-бот -->
-        <article class="card" data-category="dev">
+        <!-- Карточка 3 (входит в лучшие работы: data-featured="true") -->
+        <article class="card reveal" data-category="dev" data-featured="true">
           <div class="card-media">
-            <pre class="code-preview"><span class="code-comment"># Мониторинг выгодных цен</span>
+            <div class="code-wrapper">
+              <button class="copy-code-btn" onclick="copyCodeBlock(this)">Копировать код</button>
+              <pre class="code-preview"><span class="code-comment"># Мониторинг выгодных цен</span>
 <span class="code-keyword">async def</span> <span class="code-func">check_market_price</span>(item):
     avg = <span class="code-keyword">await</span> db.get_avg(item.memory)
     diff = (avg - item.price) / avg * 100
@@ -880,6 +1072,7 @@
             user_id=ADMIN_ID,
             text=<span class="code-str">f"🔥 Выгода {diff:.0f}%: {item.title}"</span>
         )</pre>
+            </div>
           </div>
           <div class="card-body">
             <span class="card-category">Код и VR • Python</span>
@@ -892,30 +1085,33 @@
           </div>
         </article>
 
-        <!-- Карточка 4: VR / Unity -->
-        <article class="card" data-category="dev">
+        <!-- Карточка 4 (видна только во вкладке "Код и VR") -->
+        <article class="card reveal" data-category="dev">
           <div class="card-media">
-            <pre class="code-preview"><span class="code-comment">// Взаимодействие с объектом в VR</span>
+            <div class="code-wrapper">
+              <button class="copy-code-btn" onclick="copyCodeBlock(this)">Копировать код</button>
+              <pre class="code-preview"><span class="code-comment">// Взаимодействие с объектом в VR</span>
 <span class="code-keyword">public class</span> <span class="code-func">VRGrabInteractable</span> : MonoBehaviour {
     <span class="code-keyword">public void</span> <span class="code-func">OnSelectEntered</span>() {
         hapticController.SendImpulse(0.6f, 0.15f);
         highlightShader.SetFloat(<span class="code-str">"_Glow"</span>, 1.0f);
     }
 }</pre>
+            </div>
           </div>
           <div class="card-body">
             <span class="card-category">Код и VR • Unity C#</span>
             <h3 class="card-title">VR-симулятор и интерактивные сцены</h3>
             <p class="card-desc">Разработка VR-проектов на Unity: физика взаимодействия с объектами, оптимизация 3D-моделей и настройка освещения.</p>
             <div class="card-footer">
-              <span>Unity • C# • XR Toolkit</span>
+                            <span>Unity • C# • XR Toolkit</span>
               <button class="card-link" onclick="openModal('VR-разработка на Unity', 'Создание виртуальных пространств с тактильной отдачей контроллеров, запеканием света и оптимизацией полигонажа под автономные шлемы.', 'Движок: Unity URP\nЯзык: C#\nSDK: OpenXR / XR Interaction Toolkit')">Подробнее →</button>
             </div>
           </div>
         </article>
 
-        <!-- Карточка 5: Железо и ЧПУ -->
-        <article class="card" data-category="hardware">
+        <!-- Карточка 5: Железо и ЧПУ (входит в лучшие работы: data-featured="true") -->
+        <article class="card reveal" data-category="hardware" data-featured="true">
           <div class="card-media">
             <div class="hardware-scene">
               <img src="images/printer.png" alt="ЧПУ и электроника">
@@ -933,16 +1129,17 @@
             <p class="card-desc">Опыт работы оператором станков с ЧПУ, чтение чертежей, а также диагностика, пайка и восстановление печатных плат.</p>
             <div class="card-footer">
               <span>ЧПУ • Пайка • Диагностика</span>
-                            <button class="card-link" onclick="openModal('ЧПУ и электроника', 'Работа на фрезерных и токарных станках с ЧПУ, наладка инструмента, а также компонентный ремонт и пайка плат.', 'Навыки: G-code, чтение чертежей, SMD/DIP пайка, мультиметр и осциллограф')">Подробнее →</button>
+              <button class="card-link" onclick="openModal('ЧПУ и электроника', 'Работа на фрезерных и токарных станках с ЧПУ, наладка инструмента, а также компонентный ремонт и пайка плат.', 'Навыки: G-code, чтение чертежей, SMD/DIP пайка, мультиметр и осциллограф')">Подробнее →</button>
             </div>
           </div>
         </article>
       </div>
     </section>
+
   </div>
 
   <!-- Модальное окно -->
-  <div id="modal" class="modal-overlay" onclick="closeModalOnBg(event)">
+  <div id="modal" class="modal-overlay" onclick="if(event.target.id==='modal') closeModal()">
     <div class="modal-box">
       <button class="modal-close" onclick="closeModal()">&times;</button>
       <h3 id="modal-title">Заголовок</h3>
@@ -950,55 +1147,354 @@
       <div id="modal-tech" class="modal-code">Технические детали</div>
     </div>
   </div>
+  <!-- Окно подтверждения скачивания STL -->
+  <div id="stl-modal" class="modal-overlay" onclick="if(event.target===this) closeStlModal()">
+    <div class="modal-box" style="max-width: 460px;">
+      <button class="modal-close" onclick="closeStlModal()">&times;</button>
+
+      <div class="stl-confirm-head">
+        <div class="stl-file-icon">
+          <!-- Иконка 3D-куба / STL файла -->
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path>
+            <polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline>
+            <line x1="12" y1="22.08" x2="12" y2="12"></line>
+          </svg>
+        </div>
+        <div>
+          <h3 style="margin-bottom: 2px; font-size: 1.25rem;">Сохранить 3D-модель?</h3>
+          <p style="margin: 0; font-size: 0.85rem;">Проверьте параметры файла перед загрузкой</p>
+        </div>
+      </div>
+
+      <div class="stl-meta-box">
+        <div><span>Модель:</span> <strong id="stl-model-name">—</strong></div>
+        <div><span>Имя файла:</span> <strong id="stl-file-name">—</strong></div>
+        <div><span>Формат:</span> <strong>Binary STL (для слайсеров)</strong></div>
+        <div><span>Полигонов (TRIS):</span> <strong id="stl-tris-count">—</strong></div>
+        <div><span>Размер файла:</span> <strong id="stl-file-size">—</strong></div>
+      </div>
+
+      <div class="stl-confirm-actions">
+        <button class="btn-outline" type="button" onclick="closeStlModal()">Отмена</button>
+        <button class="btn-primary" type="button" id="stl-confirm-btn">⬇ Скачать файл</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Кнопка Наверх -->
+  <button id="scroll-top-btn" onclick="window.scrollTo({top:0, behavior:'smooth'})" title="Наверх">↑</button>
 
   <!-- Всплывающее уведомление -->
-  <div id="toast" class="toast">Контакт скопирован в буфер обмена!</div>
+  <div id="toast" class="toast">Готово!</div>
 
   <script>
-    // 1. Переключение вкладок с анимацией
-    const tabBtns = document.querySelectorAll('.tab-btn');
-    const cards = document.querySelectorAll('.card');
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      toast.textContent = msg;
+      toast.classList.add('show');
+      setTimeout(() => toast.classList.remove('show'), 2600);
+    }
 
-    tabBtns.forEach(btn => {
-      btn.addEventListener('click', () => {
-        tabBtns.forEach(b => b.classList.remove('active'));
-        btn.classList.add('active');
+    function copyText(text, msg) {
+      navigator.clipboard.writeText(text).then(() => showToast(msg));
+    }
 
-        const filter = btn.dataset.filter;
-        cards.forEach(card => {
-          card.classList.remove('hidden');
-          if (filter !== 'all' && card.dataset.category !== filter) {
-            card.classList.add('hidden');
-          } else {
-            card.style.animation = 'none';
-            card.offsetHeight;
-            card.style.animation = null;
+    function copyCodeBlock(btn) {
+      const code = btn.nextElementSibling.innerText;
+      copyText(code, 'Фрагмент кода скопирован!');
+    }
+
+    // Переключение акцентной темы
+    function setTheme(theme, dotEl) {
+      if (theme === 'amber') {
+        document.documentElement.removeAttribute('data-theme');
+      } else {
+        document.documentElement.setAttribute('data-theme', theme);
+      }
+      localStorage.setItem('portfolio_theme', theme);
+      document.querySelectorAll('.theme-dot').forEach(d => d.classList.remove('active'));
+      if (dotEl) dotEl.classList.add('active');
+    }
+
+    const savedTheme = localStorage.getItem('portfolio_theme');
+    if (savedTheme) {
+      const dot = document.querySelector(`.theme-dot[data-set="${savedTheme}"]`);
+      setTheme(savedTheme, dot);
+    }
+
+    // Доступ к внутренней сцене Three.js внутри model-viewer
+    function getThreeScene(viewer) {
+      if (!viewer) return null;
+      const sym = Object.getOwnPropertySymbols(viewer).find(s => s.description === 'scene');
+      return sym ? viewer[sym] : null;
+    }
+
+    // Подсчёт полигонов при загрузке каждой 3D-модели
+    document.querySelectorAll('model-viewer').forEach(viewer => {
+      viewer.addEventListener('load', () => {
+        const scene = getThreeScene(viewer);
+        const badge = document.getElementById('info-' + viewer.id);
+        if (!scene || !badge) return;
+
+        let triangles = 0;
+        scene.traverse(node => {
+          if (node.isMesh && node.geometry) {
+            const geo = node.geometry;
+            triangles += geo.index ? geo.index.count / 3 : geo.attributes.position.count / 3;
           }
         });
+        badge.innerHTML = `TRIS: <strong>${Math.round(triangles).toLocaleString('ru-RU')}</strong>`;
       });
     });
 
-    // 2. Управление 3D-камерой и светом
+    // Wireframe (Сетка)
+    function toggleWireframe(modelId, btn) {
+      const viewer = document.getElementById(modelId);
+      const scene = getThreeScene(viewer);
+      if (!scene) return showToast('Модель ещё загружается...');
+
+      const active = !btn.classList.contains('active');
+      btn.classList.toggle('active', active);
+
+      scene.traverse(node => {
+        if (node.isMesh && node.material) {
+          const mats = Array.isArray(node.material) ? node.material : [node.material];
+          mats.forEach(m => { m.wireframe = active; });
+        }
+      });
+      viewer.requestUpdate();
+    }
+
+    // X-Ray (Полупрозрачный рентген)
+    function toggleXRay(modelId, btn) {
+      const viewer = document.getElementById(modelId);
+      const scene = getThreeScene(viewer);
+      if (!scene) return showToast('Модель ещё загружается...');
+
+      const active = !btn.classList.contains('active');
+      btn.classList.toggle('active', active);
+
+      scene.traverse(node => {
+        if (node.isMesh && node.material) {
+          const mats = Array.isArray(node.material) ? node.material : [node.material];
+          mats.forEach(m => {
+            if (m.userData.origOpacity === undefined) {
+              m.userData.origOpacity = m.opacity;
+              m.userData.origTransparent = m.transparent;
+            }
+            m.transparent = active ? true : m.userData.origTransparent;
+            m.opacity = active ? 0.32 : m.userData.origOpacity;
+            m.depthWrite = !active;
+            m.needsUpdate = true;
+          });
+        }
+      });
+      viewer.requestUpdate();
+    }
+
+    // Clay Mode (Матовый глиняный шейдер)
+    function toggleClay(modelId, btn) {
+      const viewer = document.getElementById(modelId);
+      const scene = getThreeScene(viewer);
+      if (!scene) return showToast('Модель ещё загружается...');
+
+      const active = !btn.classList.contains('active');
+      btn.classList.toggle('active', active);
+
+      scene.traverse(node => {
+        if (node.isMesh && node.material) {
+          const mats = Array.isArray(node.material) ? node.material : [node.material];
+          mats.forEach(m => {
+            if (active) {
+              if (!m.userData.savedState) {
+                m.userData.savedState = {
+                  map: m.map,
+                  color: m.color ? m.color.clone() : null,
+                  roughness: m.roughness,
+                  metalness: m.metalness
+                };
+              }
+              m.map = null;
+              if (m.color) m.color.setHex(0xb8b8be);
+              m.roughness = 0.85;
+              m.metalness = 0.05;
+            } else if (m.userData.savedState) {
+              m.map = m.userData.savedState.map;
+              if (m.userData.savedState.color && m.color) m.color.copy(m.userData.savedState.color);
+              m.roughness = m.userData.savedState.roughness;
+              m.metalness = m.userData.savedState.metalness;
+            }
+            m.needsUpdate = true;
+          });
+        }
+      });
+      viewer.requestUpdate();
+    }
+
+    // Измерение габаритов (Bounding Box)
+    function measureModel(modelId) {
+      const viewer = document.getElementById(modelId);
+      if (!viewer || typeof viewer.getDimensions !== 'function') return;
+      const dim = viewer.getDimensions();
+      const x = (dim.x * 1000).toFixed(1);
+      const y = (dim.y * 1000).toFixed(1);
+      const z = (dim.z * 1000).toFixed(1);
+      const badge = document.getElementById('info-' + modelId);
+      if (badge) {
+        badge.innerHTML = `XYZ: <strong>${x} × ${y} × ${z} мм</strong>`;
+      }
+      showToast(`Габариты модели: ${x} × ${y} × ${z} мм`);
+    }
+
+    // Экспорт 3D-модели в бинарный .STL прямо в браузере
+    function exportSTL(modelId, filename) {
+      const viewer = document.getElementById(modelId);
+      const scene = getThreeScene(viewer);
+      if (!scene) return showToast('Дождитесь загрузки модели');
+
+      let totalTriangles = 0;
+      const meshes = [];
+
+      scene.updateMatrixWorld(true);
+      scene.traverse(node => {
+        if (node.isMesh && node.geometry && node.geometry.attributes.position) {
+          const geo = node.geometry;
+          const triCount = geo.index ? geo.index.count / 3 : geo.attributes.position.count / 3;
+          totalTriangles += triCount;
+          meshes.push(node);
+        }
+      });
+
+      if (totalTriangles === 0) return showToast('Нет геометрии для экспорта');
+
+      const bufferLength = 84 + totalTriangles * 50;
+      const arrayBuffer = new ArrayBuffer(bufferLength);
+      const view = new DataView(arrayBuffer);
+      view.setUint32(80, totalTriangles, true);
+
+      let offset = 84;
+      const writeVertex = (posAttr, idx, matrix) => {
+        const x = posAttr.getX(idx);
+        const y = posAttr.getY(idx);
+        const z = posAttr.getZ(idx);
+        const e = matrix.elements;
+        const wx = e[0] * x + e[4] * y + e[8] * z + e[12];
+                const wy = e[1] * x + e[5] * y + e[9] * z + e[13];
+        const wz = e[2] * x + e[6] * y + e[10] * z + e[14];
+        view.setFloat32(offset, wx, true); offset += 4;
+        view.setFloat32(offset, wy, true); offset += 4;
+        view.setFloat32(offset, wz, true); offset += 4;
+      };
+
+      meshes.forEach(mesh => {
+        const geo = mesh.geometry;
+        const pos = geo.attributes.position;
+        const index = geo.index;
+        const count = index ? index.count : pos.count;
+
+        for (let i = 0; i < count; i += 3) {
+          view.setFloat32(offset, 0, true); offset += 4;
+          view.setFloat32(offset, 0, true); offset += 4;
+          view.setFloat32(offset, 0, true); offset += 4;
+
+          const i0 = index ? index.getX(i) : i;
+          const i1 = index ? index.getX(i + 1) : i + 1;
+          const i2 = index ? index.getX(i + 2) : i + 2;
+
+          writeVertex(pos, i0, mesh.matrixWorld);
+          writeVertex(pos, i1, mesh.matrixWorld);
+          writeVertex(pos, i2, mesh.matrixWorld);
+
+          view.setUint16(offset, 0, true); offset += 2;
+        }
+      });
+
+      const blob = new Blob([arrayBuffer], { type: 'application/octet-stream' });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = filename;
+      link.click();
+      URL.revokeObjectURL(url);
+      showToast(`Файл ${filename} сохранён!`);
+    }
+
+    // Управление камерой
     function setOrbit(modelId, orbit) {
       const viewer = document.getElementById(modelId);
       if (viewer) viewer.cameraOrbit = orbit;
+    }
+
+    function resetCamera(modelId) {
+      const viewer = document.getElementById(modelId);
+      if (viewer) {
+        viewer.cameraOrbit = 'auto auto auto';
+        viewer.cameraTarget = 'auto auto auto';
+        showToast('Ракурс камеры сброшен');
+      }
+    }
+
+    function toggleRotate(modelId, btn) {
+      const viewer = document.getElementById(modelId);
+      if (!viewer) return;
+      if (viewer.hasAttribute('auto-rotate')) {
+        viewer.removeAttribute('auto-rotate');
+        btn.classList.remove('active');
+      } else {
+        viewer.setAttribute('auto-rotate', '');
+        btn.classList.add('active');
+      }
     }
 
     function toggleLight(modelId) {
       const viewer = document.getElementById(modelId);
       if (!viewer) return;
       const current = parseFloat(viewer.getAttribute('exposure') || '1');
-      viewer.setAttribute('exposure', current > 1.2 ? '0.9' : '1.6');
+      viewer.setAttribute('exposure', current > 1.2 ? '0.85' : '1.65');
     }
 
     function openFullscreen(modelId) {
       const viewer = document.getElementById(modelId);
-      if (viewer && viewer.requestFullscreen) {
-        viewer.requestFullscreen();
-      }
+      if (viewer && viewer.requestFullscreen) viewer.requestFullscreen();
     }
 
-    // 3. Модальное окно
+    // Фильтрация, поиск и счётчики вкладок
+    let currentFilter = 'all';
+    const tabBtns = document.querySelectorAll('.tab-btn');
+    const cards = document.querySelectorAll('.card');
+
+    function updateTabCounts() {
+      tabBtns.forEach(btn => {
+        const f = btn.dataset.filter;
+        const label = btn.textContent.replace(/\s*\(\d+\)$/, '');
+        const count = f === 'all'
+          ? cards.length
+          : Array.from(cards).filter(c => c.dataset.category === f).length;
+        btn.textContent = `${label} (${count})`;
+      });
+    }
+    updateTabCounts();
+
+    tabBtns.forEach(btn => {
+      btn.addEventListener('click', () => {
+        tabBtns.forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        currentFilter = btn.dataset.filter;
+        filterProjects();
+      });
+    });
+
+    function filterProjects() {
+      const query = document.getElementById('project-search').value.toLowerCase().trim();
+      cards.forEach(card => {
+        const matchesCat = currentFilter === 'all' || card.dataset.category === currentFilter;
+        const matchesText = card.innerText.toLowerCase().includes(query);
+        card.classList.toggle('hidden', !(matchesCat && matchesText));
+      });
+    }
+
+    // Модальное окно и горячие клавиши
     function openModal(title, desc, tech) {
       document.getElementById('modal-title').textContent = title;
       document.getElementById('modal-desc').textContent = desc;
@@ -1010,54 +1506,67 @@
       document.getElementById('modal').classList.remove('open');
     }
 
-    function closeModalOnBg(e) {
-      if (e.target.id === 'modal') closeModal();
-    }
+    document.addEventListener('keydown', e => {
+      if (e.key === 'Escape') closeModal();
+      if (e.key === '/' && document.activeElement.tagName !== 'INPUT') {
+        e.preventDefault();
+        document.getElementById('project-search').focus();
+      }
+    });
 
-    // 4. Копирование контакта
-    function copyContact(text) {
-      navigator.clipboard.writeText(text).then(() => {
-        const toast = document.getElementById('toast');
-        toast.classList.add('show');
-        setTimeout(() => toast.classList.remove('show'), 2500);
+    // Плавное появление карточек при прокрутке
+    const observer = new IntersectionObserver(entries => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('in-view');
+        }
       });
-    }
+    }, { threshold: 0.1 });
 
-    // 5. Интерактивный фон на Canvas
+    cards.forEach(c => observer.observe(c));
+
+    // Прогресс скролла и кнопка Наверх
+    window.addEventListener('scroll', () => {
+      const scrollTop = window.scrollY;
+      const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+      const percent = docHeight > 0 ? (scrollTop / docHeight) * 100 : 0;
+      document.getElementById('scroll-progress').style.width = percent + '%';
+
+      const topBtn = document.getElementById('scroll-top-btn');
+      topBtn.classList.toggle('visible', scrollTop > 350);
+    });
+
+    // Интерактивный CAD-фон с частицами
     const canvas = document.getElementById('bg-canvas');
     const ctx = canvas.getContext('2d');
     let width, height, particles = [];
     const mouse = { x: null, y: null, radius: 145 };
 
-    window.addEventListener('mousemove', e => {
-      mouse.x = e.x;
-      mouse.y = e.y;
-    });
-
-    window.addEventListener('mouseout', () => {
-      mouse.x = null;
-      mouse.y = null;
-    });
+    window.addEventListener('mousemove', e => { mouse.x = e.x; mouse.y = e.y; });
+    window.addEventListener('mouseout', () => { mouse.x = null; mouse.y = null; });
 
     function initCanvas() {
       width = canvas.width = window.innerWidth;
       height = canvas.height = window.innerHeight;
       particles = [];
-      const density = window.innerWidth < 768 ? 28000 : 14000;
+      const density = window.innerWidth < 768 ? 28000 : 16000;
       const count = Math.floor((width * height) / density);
+
       for (let i = 0; i < count; i++) {
         particles.push({
           x: Math.random() * width,
           y: Math.random() * height,
-          vx: (Math.random() - 0.5) * 0.55,
-          vy: (Math.random() - 0.5) * 0.55,
-          size: Math.random() * 2 + 1
+          vx: (Math.random() - 0.5) * 0.45,
+          vy: (Math.random() - 0.5) * 0.45,
+          size: Math.random() * 1.6 + 0.6
         });
       }
     }
 
     function animateCanvas() {
       ctx.clearRect(0, 0, width, height);
+      const accentRgb = getComputedStyle(document.documentElement).getPropertyValue('--accent-rgb').trim() || '245, 158, 11';
+
       for (let i = 0; i < particles.length; i++) {
         const p = particles[i];
         p.x += p.vx;
@@ -1068,7 +1577,7 @@
 
         ctx.beginPath();
         ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
-        ctx.fillStyle = 'rgba(77, 166, 255, 0.65)';
+        ctx.fillStyle = 'rgba(244, 244, 245, 0.25)';
         ctx.fill();
 
         for (let j = i + 1; j < particles.length; j++) {
@@ -1076,8 +1585,8 @@
           const dist = Math.hypot(p.x - p2.x, p.y - p2.y);
           if (dist < 115) {
             ctx.beginPath();
-            ctx.strokeStyle = `rgba(77, 166, 255, ${0.22 * (1 - dist / 115)})`;
-            ctx.lineWidth = 1;
+            ctx.strokeStyle = `rgba(244, 244, 245, ${0.08 * (1 - dist / 115)})`;
+            ctx.lineWidth = 0.7;
             ctx.moveTo(p.x, p.y);
             ctx.lineTo(p2.x, p2.y);
             ctx.stroke();
@@ -1088,8 +1597,8 @@
           const mouseDist = Math.hypot(p.x - mouse.x, p.y - mouse.y);
           if (mouseDist < mouse.radius) {
             ctx.beginPath();
-            ctx.strokeStyle = `rgba(130, 200, 255, ${0.55 * (1 - mouseDist / mouse.radius)})`;
-            ctx.lineWidth = 1.2;
+            ctx.strokeStyle = `rgba(${accentRgb}, ${0.42 * (1 - mouseDist / mouse.radius)})`;
+            ctx.lineWidth = 1.1;
             ctx.moveTo(p.x, p.y);
             ctx.lineTo(mouse.x, mouse.y);
             ctx.stroke();
@@ -1102,9 +1611,10 @@
     window.addEventListener('resize', initCanvas);
     initCanvas();
     animateCanvas();
-        // 6. Открытие подсказок по тапу на телефоне
+
+    // Подсказки на телефоне
     document.querySelectorAll('.hotspot').forEach(spot => {
-      spot.addEventListener('click', (e) => {
+      spot.addEventListener('click', e => {
         e.stopPropagation();
         const isActive = spot.classList.contains('active');
         document.querySelectorAll('.hotspot').forEach(s => s.classList.remove('active'));
@@ -1115,26 +1625,23 @@
     document.addEventListener('click', () => {
       document.querySelectorAll('.hotspot').forEach(s => s.classList.remove('active'));
     });
-    // 7. Счётчик посещений (без регистрации и рекламы)
-        // 7. Скрытый счётчик посещений только для владельца
+
+    // Скрытый счётчик посещений (5 кликов по нику Vladizloy)
     const viewsBox = document.querySelector('.views-counter');
     const heroTitle = document.querySelector('.hero-info h1');
 
-    // Включаем показ, если в ссылке есть ?admin или ранее был активирован режим владельца
     if (window.location.search.includes('admin') || localStorage.getItem('is_owner') === '1') {
       localStorage.setItem('is_owner', '1');
       if (viewsBox) viewsBox.classList.add('visible');
     }
 
-    // Секретный вход: 5 быстрых кликов/тапов по заголовку в шапке
     let secretClicks = 0;
     let secretTimer;
-    if (heroTitle && viewsBox) {
+        if (heroTitle && viewsBox) {
       heroTitle.addEventListener('click', () => {
         secretClicks++;
         clearTimeout(secretTimer);
         secretTimer = setTimeout(() => { secretClicks = 0; }, 1500);
-
         if (secretClicks >= 5) {
           secretClicks = 0;
           const isVisible = viewsBox.classList.toggle('visible');
@@ -1146,13 +1653,11 @@
     async function updateViewsCounter() {
       const countEl = document.getElementById('views-count');
       if (!countEl) return;
-
       const namespace = 'vladizloy-github-io';
       const key = 'portfolio-visits';
       const isOwner = localStorage.getItem('is_owner') === '1';
       const isVisited = sessionStorage.getItem('visited_portfolio');
 
-      // Если зашёл владелец или человек уже учтён в этой сессии — просто читаем цифру без +1
       const endpoint = (isOwner || isVisited)
         ? `https://counterapi.dev{namespace}/${key}/`
         : `https://counterapi.dev{namespace}/${key}/up`;
@@ -1170,10 +1675,223 @@
     }
 
     updateViewsCounter();
+        // Патч для гарантированной работы кнопки "Габариты" (показать / вернуть полигоны)
+    window.toggleMeasure = function(modelId, btn) {
+      const viewer = document.getElementById(modelId);
+      const badge = document.getElementById('info-' + modelId);
+      const scene = getThreeScene(viewer);
 
+      if (!viewer || !badge) return;
+      if (!scene) return showToast('Модель ещё загружается...');
 
-  </script>
+      // Если полигоны ещё не сохранены в память бейджа — запоминаем их сейчас
+      if (!badge.dataset.trisHtml && badge.innerHTML.includes('TRIS')) {
+        badge.dataset.trisHtml = badge.innerHTML;
+      }
+
+      const isActive = !btn.classList.contains('active');
+      btn.classList.toggle('active', isActive);
+
+      if (isActive) {
+        let minX = Infinity, minY = Infinity, minZ = Infinity;
+        let maxX = -Infinity, maxY = -Infinity, maxZ = -Infinity;
+
+        scene.updateMatrixWorld(true);
+        scene.traverse(node => {
+          if (node.isMesh && node.geometry && node.geometry.attributes.position) {
+            const pos = node.geometry.attributes.position;
+            const e = node.matrixWorld.elements;
+
+            for (let i = 0; i < pos.count; i++) {
+              const x = pos.getX(i);
+              const y = pos.getY(i);
+              const z = pos.getZ(i);
+
+              const wx = e[0] * x + e[4] * y + e[8] * z + e[12];
+              const wy = e[1] * x + e[5] * y + e[9] * z + e[13];
+              const wz = e[2] * x + e[6] * y + e[10] * z + e[14];
+
+              if (wx < minX) minX = wx;
+              if (wy < minY) minY = wy;
+              if (wz < minZ) minZ = wz;
+              if (wx > maxX) maxX = wx;
+              if (wy > maxY) maxY = wy;
+              if (wz > maxZ) maxZ = wz;
+            }
+          }
+        });
+
+        if (minX === Infinity) return showToast('Геометрия не найдена');
+
+        const dx = ((maxX - minX) * 1000).toFixed(1);
+        const dy = ((maxY - minY) * 1000).toFixed(1);
+        const dz = ((maxZ - minZ) * 1000).toFixed(1);
+
+        badge.innerHTML = `XYZ: <strong>${dx} × ${dy} × ${dz} мм</strong>`;
+      } else {
+        badge.innerHTML = badge.dataset.trisHtml || 'CAD VIEW • <strong>GLB</strong>';
+      }
+    };
+    let pendingStlExport = null;
+
+    function closeStlModal() {
+      document.getElementById('stl-modal').classList.remove('open');
+      pendingStlExport = null;
+    }
+
+    (function() {
+    // 1. Создаём окно подтверждения, если его нет в разметке
+    if (!document.getElementById('stl-modal')) {
+      const modalHtml = `
+        <div id="stl-modal" class="modal-overlay" onclick="if(event.target===this) closeStlModal()">
+          <div class="modal-box" style="max-width: 460px;">
+            <button class="modal-close" onclick="closeStlModal()">&times;</button>
+            <div class="stl-confirm-head" style="display:flex;align-items:center;gap:14px;margin-bottom:16px;">
+              <div class="stl-file-icon" style="width:48px;height:48px;border-radius:12px;background:rgba(var(--accent-rgb),0.14);border:1px solid var(--accent);color:var(--accent);display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+                <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path>
+                  <polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline>
+                  <line x1="12" y1="22.08" x2="12" y2="12"></line>
+                </svg>
+              </div>
+              <div>
+                <h3 style="margin-bottom:2px;font-size:1.25rem;">Сохранить 3D-модель?</h3>
+                <p style="margin:0;font-size:0.85rem;color:var(--text-muted);">Проверьте параметры файла перед загрузкой</p>
+              </div>
+            </div>
+            <div class="stl-meta-box" style="background:#0d0d0f;border:1px solid var(--card-border);border-radius:12px;padding:14px 16px;margin-bottom:20px;font-size:0.9rem;line-height:1.8;">
+              <div style="display:flex;justify-content:space-between;"><span>Модель:</span> <strong id="stl-model-name">—</strong></div>
+              <div style="display:flex;justify-content:space-between;"><span>Имя файла:</span> <strong id="stl-file-name">—</strong></div>
+              <div style="display:flex;justify-content:space-between;"><span>Формат:</span> <strong>Binary STL (3D-печать)</strong></div>
+              <div style="display:flex;justify-content:space-between;"><span>Полигонов (TRIS):</span> <strong id="stl-tris-count">—</strong></div>
+              <div style="display:flex;justify-content:space-between;"><span>Размер файла:</span> <strong id="stl-file-size">—</strong></div>
+            </div>
+            <div style="display:flex;justify-content:flex-end;gap:10px;">
+              <button class="btn-outline" type="button" onclick="closeStlModal()">Отмена</button>
+              <button class="btn-primary" type="button" id="stl-confirm-btn">⬇ Скачать файл</button>
+            </div>
+          </div>
+        </div>`;
+      document.body.insertAdjacentHTML('beforeend', modalHtml);
+    }
+
+    let pendingStl = null;
+    const modal = document.getElementById('stl-modal');
+    const confirmBtn = document.getElementById('stl-confirm-btn');
+
+    window.closeStlModal = function() {
+      modal.classList.remove('open');
+      pendingStl = null;
+    };
+
+    // 2. Перехватываем клики по всем кнопкам .STL в режиме capture (срабатывает раньше onclick)
+    document.addEventListener('click', function(e) {
+      const btn = e.target.closest('.tool-chip');
+      if (!btn || !btn.textContent.includes('.STL')) return;
+
+      e.preventDefault();
+      e.stopImmediatePropagation();
+
+      const cardMedia = btn.closest('.card-media');
+      const viewer = cardMedia ? cardMedia.querySelector('model-viewer') : null;
+      if (!viewer) return;
+
+      const filename = viewer.id === 'model-2' ? 'podhibnik.stl' : 'kub.stl';
+      const sym = Object.getOwnPropertySymbols(viewer).find(s => s.description === 'scene');
+      const scene = sym ? viewer[sym] : null;
+      if (!scene) return alert('Дождитесь загрузки 3D-модели');
+
+      let totalTriangles = 0;
+      const meshes = [];
+      scene.updateMatrixWorld(true);
+      scene.traverse(node => {
+        if (node.isMesh && node.geometry && node.geometry.attributes.position) {
+          const geo = node.geometry;
+          const triCount = geo.index ? geo.index.count / 3 : geo.attributes.position.count / 3;
+          totalTriangles += Math.round(triCount);
+          meshes.push(node);
+        }
+      });
+
+      const card = viewer.closest('.card');
+      const titleEl = card ? card.querySelector('.card-title') : null;
+      const modelTitle = titleEl ? titleEl.textContent.trim() : filename;
+
+      const bufferLength = 84 + totalTriangles * 50;
+      const sizeText = bufferLength >= 1024 * 1024
+        ? (bufferLength / (1024 * 1024)).toFixed(2) + ' МБ'
+        : (bufferLength / 1024).toFixed(1) + ' КБ';
+
+      document.getElementById('stl-model-name').textContent = modelTitle;
+      document.getElementById('stl-file-name').textContent = filename;
+      document.getElementById('stl-tris-count').textContent = totalTriangles.toLocaleString('ru-RU');
+      document.getElementById('stl-file-size').textContent = sizeText;
+
+      pendingStl = { meshes, totalTriangles, bufferLength, filename };
+      modal.classList.add('open');
+    }, true);
+
+    // 3. Скачивание при подтверждении
+    confirmBtn.addEventListener('click', () => {
+      if (!pendingStl) return;
+      const { meshes, totalTriangles, bufferLength, filename } = pendingStl;
+
+      const arrayBuffer = new ArrayBuffer(bufferLength);
+      const view = new DataView(arrayBuffer);
+      view.setUint32(80, totalTriangles, true);
+
+      let offset = 84;
+      const writeVertex = (posAttr, idx, matrix) => {
+        const x = posAttr.getX(idx);
+        const y = posAttr.getY(idx);
+        const z = posAttr.getZ(idx);
+        const e = matrix.elements;
+        const wx = e[0] * x + e[4] * y + e[8] * z + e[12];
+        const wy = e[1] * x + e[5] * y + e[9] * z + e[13];
+        const wz = e[2] * x + e[6] * y + e[10] * z + e[14];
+        view.setFloat32(offset, wx, true); offset += 4;
+        view.setFloat32(offset, wy, true); offset += 4;
+        view.setFloat32(offset, wz, true); offset += 4;
+      };
+
+      meshes.forEach(mesh => {
+        const geo = mesh.geometry;
+        const pos = geo.attributes.position;
+        const index = geo.index;
+        const count = index ? index.count : pos.count;
+
+        for (let i = 0; i < count; i += 3) {
+          view.setFloat32(offset, 0, true); offset += 4;
+          view.setFloat32(offset, 0, true); offset += 4;
+          view.setFloat32(offset, 0, true); offset += 4;
+
+          const i0 = index ? index.getX(i) : i;
+          const i1 = index ? index.getX(i + 1) : i + 1;
+          const i2 = index ? index.getX(i + 2) : i + 2;
+
+          writeVertex(pos, i0, mesh.matrixWorld);
+          writeVertex(pos, i1, mesh.matrixWorld);
+          writeVertex(pos, i2, mesh.matrixWorld);
+
+          view.setUint16(offset, 0, true); offset += 2;
+        }
+      });
+
+      const blob = new Blob([arrayBuffer], { type: 'application/octet-stream' });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = filename;
+      link.click();
+      URL.revokeObjectURL(url);
+
+      closeStlModal();
+      if (typeof showToast === 'function') showToast(`Файл ${filename} сохранён!`);
+    });
+  })();
+</script>
 </body>
 </html>
+
 
 
